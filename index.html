@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="apple-touch-icon" href="icon.png"><link rel="icon" type="image/png" href="icon.png"><meta name="apple-mobile-web-app-title" content="Trade App"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#010206"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="apple-touch-icon" href="icon.png"><link rel="icon" type="image/png" href="icon.png"><meta name="apple-mobile-web-app-title" content="Trade App"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0A0E15"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"></head><body>
 <title>Trade App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -9,7 +9,7 @@
    luminoasă, inele cu halou. Verde = câștig, roșu = pierdere.
    ============================================================ */
 :root{
-  --ink:#010206;
+  --ink:#0A0E15;
   --t1:#EDF3FA;--t2:#9FB2C8;--t3:#75899F;--t4:#6E8099;
   --win:#2FE39A;--loss:#FF5E70;--flat:#7D8A9A;--warn:#FFC45C;
   --blue:#4DA3FF;--violet:#A98CFF;--teal:#58B8AF;
@@ -27,7 +27,7 @@
   --c1:rgba(70,150,145,.3);--c2:rgba(104,84,170,.26);--c3:rgba(47,227,154,.35);--c4:rgba(88,184,175,.28);
   --aura-op:0;--grain-op:0;--fx-op:.32;
   --font:"Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--font-num:var(--font);
-  --accent-grad:linear-gradient(180deg,#57ABA3,#256F6A);
+  --accent-grad:linear-gradient(180deg,#6ED0C4,#34988F);
   --fs:14.5px;--hero-fs:50px;--pad:14px;--pad-hero:15px;--gap:9px;
   --r-s:11px;--r-m:15px;--r-l:20px;--r-p:999px;
   --blur:blur(5px) saturate(108%) brightness(.62);
@@ -133,18 +133,22 @@ body[data-tab="acasa"] h1#viewTitle{display:none}
 
 /* banda sesiunii */
 .band{margin-top:15px}
-.band .track{position:relative;height:26px;border-radius:12px;overflow:hidden;
-  background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06)}
+.band .track{position:relative;height:30px;border-radius:14px;overflow:hidden;
+  background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.11)}
 .band .segs{position:absolute;inset:0;display:flex}
-.band .segs i{border-right:1px solid rgba(255,255,255,.05)}
+.band .segs i{display:flex;align-items:center;justify-content:center;overflow:hidden;
+  border-right:1px solid rgba(255,255,255,.14)}
+.band .segs i b{font-size:9px;font-weight:700;letter-spacing:.13em;white-space:nowrap}
 /* latimile urmeaza durata reala a intervalelor pe scara 10:15-22:00 (705 min) */
 .band .segs i.s1{flex:0 0 14.894%} .band .segs i.s2{flex:0 0 36.170%}
 .band .segs i.s3{flex:0 0 4.255%}  .band .segs i.s4{flex:0 0 44.681%}
 .band .segs i:last-child{border-right:0}
-.band .segs i.lon{background:linear-gradient(180deg,rgba(88,184,175,.13),transparent)}
-.band .segs i.ny{background:linear-gradient(180deg,rgba(122,92,255,.14),transparent)}
-.band .segs i.dead{background:repeating-linear-gradient(45deg,rgba(255,255,255,.055) 0 5px,transparent 5px 10px)}
-.lgx{position:relative;height:14px;margin-top:6px;font-size:11px;color:var(--t3)}
+.band .segs i.lon{background:linear-gradient(180deg,rgba(88,184,175,.3),rgba(88,184,175,.12))}
+.band .segs i.lon.s1{background:linear-gradient(180deg,rgba(88,184,175,.5),rgba(88,184,175,.22))}
+.band .segs i.ny{background:linear-gradient(180deg,rgba(140,112,255,.34),rgba(140,112,255,.13))}
+.band .segs i.dead{background:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 5px,rgba(0,0,0,.3) 5px 10px)}
+.band .segs i.lon b{color:#A6F2E6} .band .segs i.ny b{color:#CFC0FF}
+.lgx{position:relative;height:14px;margin-top:7px;font-size:11px;font-weight:600;color:var(--t2)}
 .lgx span{position:absolute;top:0;white-space:nowrap;font-variant-numeric:tabular-nums}
 .lgx .p0{left:0} .lgx .p1{left:14.894%;transform:translateX(-50%)}
 .lgx .p2{left:55.319%;transform:translateX(-50%)} .lgx .p3{right:0}
@@ -667,7 +671,12 @@ html[data-theme="lumina"] .seg button[aria-pressed="true"]{background:rgba(255,2
 html[data-theme="lumina"] .primary,html[data-theme="lumina"] .verifbar{color:#F2FBFA}
 html[data-theme="lumina"] .band{background:rgba(15,30,50,.07)}
 html[data-theme="lumina"] .band .segs i{border-right-color:rgba(15,30,50,.07)}
-html[data-theme="lumina"] .band .segs i.dead{background:repeating-linear-gradient(45deg,rgba(15,30,50,.1) 0 5px,transparent 5px 10px)}
+html[data-theme="lumina"] .band .segs i.dead{background:repeating-linear-gradient(45deg,rgba(15,30,50,.18) 0 5px,transparent 5px 10px)}
+html[data-theme="lumina"] .band .segs i.lon{background:linear-gradient(180deg,rgba(23,133,124,.3),rgba(23,133,124,.12))}
+html[data-theme="lumina"] .band .segs i.lon.s1{background:linear-gradient(180deg,rgba(23,133,124,.46),rgba(23,133,124,.2))}
+html[data-theme="lumina"] .band .segs i.ny{background:linear-gradient(180deg,rgba(109,74,219,.3),rgba(109,74,219,.12))}
+html[data-theme="lumina"] .band .segs i.lon b{color:#0B5A53} html[data-theme="lumina"] .band .segs i.ny b{color:#3B2186}
+html[data-theme="lumina"] .band .track{background:rgba(15,30,50,.07);border-color:rgba(15,30,50,.16)}
 html[data-theme="lumina"] .ovl-h{border-bottom-color:rgba(15,30,50,.1)}
 html[data-theme="lumina"] .ovl-x,html[data-theme="lumina"] .sb-x{background:rgba(255,255,255,.75);color:var(--t2)}
 
@@ -833,9 +842,9 @@ html[data-theme="editorial"] .primary,html[data-theme="editorial"] .verifbar{col
    ============================================================ */
 .bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
   contain:layout paint style;--tile:720px}
-html[data-bg="off"] .bgfx,
-html[data-theme="terminal"] .bgfx,
-html[data-theme="editorial"] .bgfx{display:none}
+html[data-bg="off"] .bgfx{display:none}
+/* temele plate nu au aură, dar fundalul live merge și pe ele */
+html[data-theme="terminal"],html[data-theme="editorial"]{--fx-op:.3}
 
 .bgfx .strip{position:absolute;top:0;bottom:0;left:0;width:calc(100% + var(--tile));
   background-repeat:repeat-x;background-position:0 50%;background-size:auto 100%;
@@ -911,7 +920,7 @@ html.lite .clk,html.lite .nav ul,html.lite .queue,html.lite .list{
       <span class="hpill" id="kTodayUsd">$0</span><span class="hpill" id="kSlotsPill">0 / 2 tradeuri</span>
       <div class="band">
         <div class="track" id="band">
-          <div class="segs" aria-hidden="true"><i class="lon s1"></i><i class="lon s2"></i><i class="dead s3"></i><i class="ny s4"></i></div>
+          <div class="segs" aria-hidden="true"><i class="lon s1"></i><i class="lon s2"><b>LONDRA</b></i><i class="dead s3"></i><i class="ny s4"><b>NEW YORK</b></i></div>
         </div>
         <div class="lgx"><span class="p0">10:15</span><span class="p1">12:00</span><span class="p2">16:45</span><span class="p3">22:00</span></div>
       </div>
@@ -1343,7 +1352,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="30.11.2026 19:00";   /* amprenta versiunii */
+var BUILD="30.11.2026 19:25";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -1409,7 +1418,7 @@ function loadThemeFont(t){ if(!t.font) return; var id="thf-"+t.id; if(document.g
   l.href="https://fonts.googleapis.com/css2?family="+t.font+"&display=swap"; document.head.appendChild(l); }
 var THKEY="tradeapp-theme";
 function curTheme(){ try{ return localStorage.getItem(THKEY)||"neon"; }catch(e){ return "neon"; } }
-var INK={neon:"#010206",ocean:"#00050A",magenta:"#00050A",smarald:"#00090A",auriu:"#0A0702",violet:"#06040D"};
+var INK={neon:"#0A0E15",ocean:"#00050A",magenta:"#00050A",smarald:"#00090A",auriu:"#0A0702",violet:"#06040D"};
 function applyTheme(id){
   var th=null; THEMES.forEach(function(t){ if(t.id===id) th=t; });
   if(!th){ id="neon"; th=THEMES[0]; }
