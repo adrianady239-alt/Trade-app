@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="apple-touch-icon" href="icon.png"><link rel="icon" type="image/png" href="icon.png"><meta name="apple-mobile-web-app-title" content="Trade App"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#04060B"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="apple-touch-icon" href="icon.png"><link rel="icon" type="image/png" href="icon.png"><meta name="apple-mobile-web-app-title" content="Trade App"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#010206"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"></head><body>
 <title>Trade App</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -9,7 +9,7 @@
    luminoasă, inele cu halou. Verde = câștig, roșu = pierdere.
    ============================================================ */
 :root{
-  --ink:#04060B;
+  --ink:#010206;
   --t1:#EDF3FA;--t2:#9FB2C8;--t3:#75899F;--t4:#6E8099;
   --win:#2FE39A;--loss:#FF5E70;--flat:#7D8A9A;--warn:#FFC45C;
   --blue:#4DA3FF;--violet:#A98CFF;--teal:#58B8AF;
@@ -25,7 +25,7 @@
   --nav-bg:rgba(7,11,18,.6);--day-bg:rgba(255,255,255,.04);
   --sk:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.11),rgba(255,255,255,.05));
   --c1:rgba(70,150,145,.3);--c2:rgba(104,84,170,.26);--c3:rgba(47,227,154,.35);--c4:rgba(88,184,175,.28);
-  --aura-op:.38;--grain-op:.26;
+  --aura-op:0;--grain-op:0;--fx-op:.32;
   --font:"Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--font-num:var(--font);
   --accent-grad:linear-gradient(180deg,#57ABA3,#256F6A);
   --fs:14.5px;--hero-fs:50px;--pad:14px;--pad-hero:15px;--gap:9px;
@@ -651,7 +651,7 @@ html[data-theme="lumina"]{
   --nav-bg:rgba(255,255,255,.5);--day-bg:rgba(15,30,50,.05);
   --sk:linear-gradient(90deg,rgba(15,30,50,.06),rgba(15,30,50,.12),rgba(15,30,50,.06));
   --accent-grad:linear-gradient(180deg,#1FA096,#13736C);
-  --grain-op:.1;--aura-op:.75;
+  --grain-op:.1;--aura-op:.75;--fx-op:.2;
 }
 html[data-theme="lumina"] .ovl-card{background:linear-gradient(177deg,rgba(255,255,255,.7),rgba(255,255,255,.58)),rgba(238,242,247,.5)}
 html[data-theme="lumina"] .ovl-bg{background:rgba(120,135,155,.3)}
@@ -840,7 +840,7 @@ html[data-theme="editorial"] .bgfx{display:none}
 .bgfx .strip{position:absolute;top:0;bottom:0;left:0;width:calc(100% + var(--tile));
   background-repeat:repeat-x;background-position:0 50%;background-size:auto 100%;
   will-change:transform;backface-visibility:hidden;
-  opacity:calc(var(--aura-op) * .85);
+  opacity:var(--fx-op);
   animation:bgTile 46s linear infinite}
 @keyframes bgTile{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(var(--tile) * -1),0,0)}}
 
@@ -851,11 +851,11 @@ html[data-theme="editorial"] .bgfx{display:none}
   animation:bgHalf linear infinite}
 @keyframes bgHalf{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 .bgfx .tick .up{color:var(--win)} .bgfx .tick .dn{color:var(--loss)}
-.bgfx .k1{top:7%;font-size:20px;opacity:calc(var(--aura-op) * .37);animation-duration:54s}
-.bgfx .k2{top:27%;font-size:15px;opacity:calc(var(--aura-op) * .25);animation-duration:82s}
-.bgfx .k3{top:48%;font-size:25px;opacity:calc(var(--aura-op) * .42);animation-duration:44s}
-.bgfx .k4{top:68%;font-size:16px;opacity:calc(var(--aura-op) * .25);animation-duration:68s}
-.bgfx .k5{top:86%;font-size:19px;opacity:calc(var(--aura-op) * .33);animation-duration:60s}
+.bgfx .k1{top:7%;font-size:20px;opacity:calc(var(--fx-op) * .44);animation-duration:54s}
+.bgfx .k2{top:27%;font-size:15px;opacity:calc(var(--fx-op) * .30);animation-duration:82s}
+.bgfx .k3{top:48%;font-size:25px;opacity:calc(var(--fx-op) * .50);animation-duration:44s}
+.bgfx .k4{top:68%;font-size:16px;opacity:calc(var(--fx-op) * .30);animation-duration:68s}
+.bgfx .k5{top:86%;font-size:19px;opacity:calc(var(--fx-op) * .39);animation-duration:60s}
 
 @media (max-width:700px){
   .bgfx .k1{font-size:15px} .bgfx .k2{font-size:12px} .bgfx .k3{font-size:18px}
@@ -1343,7 +1343,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="30.11.2026 18:50";   /* amprenta versiunii */
+var BUILD="30.11.2026 19:00";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -1409,7 +1409,7 @@ function loadThemeFont(t){ if(!t.font) return; var id="thf-"+t.id; if(document.g
   l.href="https://fonts.googleapis.com/css2?family="+t.font+"&display=swap"; document.head.appendChild(l); }
 var THKEY="tradeapp-theme";
 function curTheme(){ try{ return localStorage.getItem(THKEY)||"neon"; }catch(e){ return "neon"; } }
-var INK={neon:"#000309",ocean:"#00050A",magenta:"#00050A",smarald:"#00090A",auriu:"#0A0702",violet:"#06040D"};
+var INK={neon:"#010206",ocean:"#00050A",magenta:"#00050A",smarald:"#00090A",auriu:"#0A0702",violet:"#06040D"};
 function applyTheme(id){
   var th=null; THEMES.forEach(function(t){ if(t.id===id) th=t; });
   if(!th){ id="neon"; th=THEMES[0]; }
