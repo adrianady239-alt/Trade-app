@@ -16,21 +16,21 @@
   --edge:rgba(255,255,255,.1);--edge-hi:rgba(150,210,205,.34);
   --gl:rgba(88,184,175,.12);--gl2:rgba(88,184,175,.24);
   --sep:rgba(255,255,255,.055);--sep2:rgba(255,255,255,.1);
-  --surf:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
-  --surf-sh:inset 0 1px 0 rgba(255,255,255,.14),0 20px 50px -28px #000;
-  --spec:linear-gradient(90deg,transparent,rgba(190,230,226,.3),transparent);
-  --inset:inset 0 1px 0 rgba(255,255,255,.1);
+  --surf:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.01));
+  --surf-sh:inset 0 1px 0 rgba(255,255,255,.09),0 20px 50px -28px #000;
+  --spec:linear-gradient(90deg,transparent,rgba(190,230,226,.18),transparent);
+  --inset:inset 0 1px 0 rgba(255,255,255,.07);
   --ctl:rgba(255,255,255,.055);--ctl-h:rgba(255,255,255,.1);--ctl-on:rgba(88,184,175,.14);
   --ctl-in:rgba(0,0,0,.3);--ctl-in-f:rgba(0,0,0,.22);
-  --nav-bg:rgba(10,16,24,.78);--day-bg:rgba(255,255,255,.04);
+  --nav-bg:rgba(10,16,24,.62);--day-bg:rgba(255,255,255,.04);
   --sk:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.11),rgba(255,255,255,.05));
   --c1:rgba(70,150,145,.3);--c2:rgba(104,84,170,.26);--c3:rgba(47,227,154,.35);--c4:rgba(88,184,175,.28);
-  --aura-op:.75;--grain-op:.32;
+  --aura-op:.58;--grain-op:.3;
   --font:"Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--font-num:var(--font);
   --accent-grad:linear-gradient(180deg,#6AC4BA,#2F8C85);
   --fs:14.5px;--hero-fs:50px;--pad:14px;--pad-hero:15px;--gap:9px;
   --r-s:11px;--r-m:15px;--r-l:20px;--r-p:999px;
-  --blur:blur(22px) saturate(150%);
+  --blur:blur(5px) saturate(112%) brightness(.8);
   --ease:cubic-bezier(.22,.61,.36,1);
   color-scheme:dark;
   --accent:var(--teal);--go:var(--win);--no:var(--loss);--be:var(--flat);
@@ -638,6 +638,7 @@ html[data-theme="lumina"]{
   --c1:rgba(23,133,124,.3);--c2:rgba(109,74,219,.22);
   --c3:rgba(14,159,110,.26);--c4:rgba(23,133,124,.2);
   --surf:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.7));
+  --blur:blur(18px) saturate(140%);
   --surf-sh:inset 0 1px 0 rgba(255,255,255,.9),0 14px 34px -22px rgba(15,30,50,.4);
   --spec:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);
   --inset:inset 0 1px 0 rgba(255,255,255,.8);
@@ -839,7 +840,7 @@ html[data-theme="editorial"] .bgfx{display:none}
 .bgfx .strip{position:absolute;top:0;bottom:0;left:0;width:calc(100% + var(--tile));
   background-repeat:repeat-x;background-position:0 50%;background-size:auto 100%;
   will-change:transform;backface-visibility:hidden;
-  opacity:calc(var(--aura-op) * .34);
+  opacity:calc(var(--aura-op) * .55);
   animation:bgTile 46s linear infinite}
 @keyframes bgTile{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(var(--tile) * -1),0,0)}}
 
@@ -850,11 +851,11 @@ html[data-theme="editorial"] .bgfx{display:none}
   animation:bgHalf linear infinite}
 @keyframes bgHalf{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 .bgfx .tick .up{color:var(--win)} .bgfx .tick .dn{color:var(--loss)}
-.bgfx .k1{top:7%;font-size:20px;opacity:calc(var(--aura-op) * .15);animation-duration:54s}
-.bgfx .k2{top:27%;font-size:15px;opacity:calc(var(--aura-op) * .1);animation-duration:82s}
-.bgfx .k3{top:48%;font-size:25px;opacity:calc(var(--aura-op) * .17);animation-duration:44s}
-.bgfx .k4{top:68%;font-size:16px;opacity:calc(var(--aura-op) * .1);animation-duration:68s}
-.bgfx .k5{top:86%;font-size:19px;opacity:calc(var(--aura-op) * .13);animation-duration:60s}
+.bgfx .k1{top:7%;font-size:20px;opacity:calc(var(--aura-op) * .24);animation-duration:54s}
+.bgfx .k2{top:27%;font-size:15px;opacity:calc(var(--aura-op) * .16);animation-duration:82s}
+.bgfx .k3{top:48%;font-size:25px;opacity:calc(var(--aura-op) * .27);animation-duration:44s}
+.bgfx .k4{top:68%;font-size:16px;opacity:calc(var(--aura-op) * .16);animation-duration:68s}
+.bgfx .k5{top:86%;font-size:19px;opacity:calc(var(--aura-op) * .21);animation-duration:60s}
 
 @media (max-width:700px){
   .bgfx .k1{font-size:15px} .bgfx .k2{font-size:12px} .bgfx .k3{font-size:18px}
@@ -876,7 +877,7 @@ html.lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!importan
 html.lite .grain{display:none}
 html.lite .glass,html.lite .card,html.lite .topbar,html.lite .ovl-card,
 html.lite .clk,html.lite .nav ul,html.lite .queue,html.lite .list{
-  background-color:color-mix(in srgb,var(--ink) 94%,transparent)}
+  background-color:color-mix(in srgb,var(--ink) 88%,transparent)}
 
 </style>
 
@@ -1342,7 +1343,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="30.11.2026 18:25";   /* amprenta versiunii */
+var BUILD="30.11.2026 18:40";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
