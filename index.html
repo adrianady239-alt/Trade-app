@@ -1403,7 +1403,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="01.12.2026 21:05";   /* amprenta versiunii */
+var BUILD="01.12.2026 21:20";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -1666,6 +1666,13 @@ var calMonth=null, selDay=null, jf={inst:"CORE",month:"",res:""}, jLimit=40;
 function $(id){return document.getElementById(id);}
 function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
 /* un singur apel odată: apăsările repezi sau cu două degete nu mai pornesc a doua cerere */
+/* reîncearcă o cerere de rețea de câteva ori, cu pauze crescătoare */
+async function retry(fn,tries,wait){ var last;
+  tries=tries||3; wait=wait||1500;
+  for(var i=0;i<tries;i++){
+    if(i) await new Promise(function(r){ setTimeout(r,wait*Math.pow(2,i-1)); });
+    try{ return await fn(); }catch(e){ last=e; } }
+  throw last; }
 function once(fn){ var busy=false;
   return async function(){ if(busy) return; busy=true;
     try{ return await fn.apply(this,arguments); } finally{ busy=false; } }; }
@@ -2454,7 +2461,7 @@ $("btnDirect").onclick=async function(){ var t=readForm(), b=$("btnDirect");
     /* o scriere respinsă de validare lasă rândul pe jumătate: îl verific și îl curăț */
     if(typeof row==="number"){
       try{
-        var chk=await mcp.callTool(SERVER,"get_values",{spreadsheetId:SHEET,range:rowRange(tab,row)},{cache:false});
+        var chk=await retry(function(){ return mcp.callTool(SERVER,"get_values",{spreadsheetId:SHEET,range:rowRange(tab,row)},{cache:false}); });
         var got=((chk.payload&&chk.payload.values)||[])[0]||[], full=toRow(data);
         var complet=full.every(function(v,i){ return String(v==null?"":v).trim()===String(got[i]==null?"":got[i]).trim(); });
         var gol=!got.some(function(v){ return String(v==null?"":v).trim(); });
@@ -2592,12 +2599,48 @@ async function loadSheet(){
     $("topDot").className="ok"; $("topTxt").textContent="Sync "+pad(n.getHours())+":"+pad(n.getMinutes());
     b.textContent="Reîncarcă";
     renderAll();
+    reconcile(true);
   }catch(e){ $("mcpDot").className="bad"; $("mcpTxt").textContent="Google Sheets: "+failText(e); b.textContent="Încarcă din Sheets"; $("topDot").className="bad"; $("topTxt").textContent="Sheets offline"; }
   finally{ b.disabled=false; }
 }
 loadSheet=once(loadSheet); window.loadSheet=loadSheet;
 $("btnReload").onclick=loadSheet;
 if($("btnSync")) $("btnSync").onclick=loadSheet;
+/* Repară coada singură: un trade scris în foaie, dar a cărui confirmare s-a pierdut,
+   se bifează ca trimis fără ca Adrian să apese ceva. */
+var recAt=0;
+async function reconcile(quiet){
+  if(!mcp) return 0;
+  var q=trades.filter(function(t){ return !t.synced && t.res && t.date && t.time; });
+  if(!q.length) return 0;
+  var groups={}; q.forEach(function(t){ var tab=tabOf(t); if(tab) (groups[tab]=groups[tab]||[]).push(t); });
+  var fixed=0;
+  for(var tab in groups){
+    try{
+      var res=await retry(function(){ return mcp.callTool(SERVER,"get_values",
+        {spreadsheetId:SHEET,range:"'"+tab+"'!A6:AZ"},{cache:false}); },2,1200);
+      var all0=(res.payload&&res.payload.values)||[];
+      if(!all0.length || !applyCols(all0[0])) continue;
+      var vals=all0.slice(1), cP=ci("PIATA"), cD=ci("DATA"), cO=ci("ORA");
+      groups[tab].forEach(function(t){
+        var k=-1;
+        vals.forEach(function(r,i){ if(r && String(r[cP]||"").trim()===t.inst
+          && normDate(r[cD])===t.date && String(r[cO]||"").trim()===t.time) k=i; });
+        if(k>=0){ store.update(t.id,{synced:true,row:7+k});
+          if(t.dest==="GUL") gulRows=(gulRows||[]).concat([btSlim(t)]);
+          fixed++; } });
+      if(fixed && tab===TABS_SHEET.GUL){ btSave(); btStatus(); renderCells(true); }
+    }catch(e){}
+  }
+  recAt=Date.now();
+  if(fixed){ renderAll();
+    if(!quiet) msg(fixed+" trade"+(fixed>1?"uri erau":" era")+" deja în foaie. Le-am bifat ca trimise.","ok"); }
+  return fixed; }
+reconcile=once(reconcile);
+/* la pornire, la revenirea pe ecran şi după fiecare sincronizare */
+setTimeout(function(){ reconcile(true); },6000);
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden && Date.now()-recAt>120000) reconcile(true); });
 $("btnPlan").onclick=async function(){
   var ready=trades.filter(function(t){return !t.synced && t.res;}).sort(function(a,b){return (a.date+a.time).localeCompare(b.date+b.time);});
   if(!ready.length){ msg("Niciun trade gata de trimis. Pune rezultatul (TP / SL / BE) pe tradeurile de la „De trimis”."); return; }
@@ -2645,7 +2688,7 @@ $("btnWrite").onclick=async function(){ if(!plan) return; var p=plan, done=[]; $
       var q2=p.parts[i];
       if(q2){
         var rg="'"+q2.tab+"'!A"+q2.start+":"+endCol()+(q2.start+q2.rows.length-1);
-        var chk2=await mcp.callTool(SERVER,"get_values",{spreadsheetId:SHEET,range:rg},{cache:false});
+        var chk2=await retry(function(){ return mcp.callTool(SERVER,"get_values",{spreadsheetId:SHEET,range:rg},{cache:false}); });
         var got2=(chk2.payload&&chk2.payload.values)||[], rest=[], sters=0, bune=0;
         for(var k=0;k<q2.rows.length;k++){
           var want=q2.rows[k], have=got2[k]||[];
