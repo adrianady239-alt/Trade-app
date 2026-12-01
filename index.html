@@ -888,6 +888,56 @@ html.lite .glass,html.lite .card,html.lite .topbar,html.lite .ovl-card,
 html.lite .clk,html.lite .nav ul,html.lite .queue,html.lite .list{
   background-color:color-mix(in srgb,var(--ink) 88%,transparent)}
 
+
+/* ============================================================
+   Inele de progres, carduri colorate, ridicare la hover
+   ============================================================ */
+:root{--gtrack:rgba(255,255,255,.075);--gtrack2:rgba(255,255,255,.05)}
+html[data-theme="lumina"]{--gtrack:rgba(15,30,50,.1);--gtrack2:rgba(15,30,50,.07)}
+
+.gwrap{position:relative;margin:5px 0 2px}
+.gg{display:block;width:100%;max-width:108px;margin:0 auto;overflow:visible}
+.gg circle{fill:none;stroke-linecap:round;transition:stroke-dasharray .55s cubic-bezier(.2,.8,.3,1)}
+.gg .gt,.gg .gv{stroke-width:7.5}
+.gg .gt2,.gg .gd{stroke-width:4}
+.gmid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;pointer-events:none}
+.gmid b{font-size:21px;font-weight:720;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
+.gmid span{font-size:9px;color:var(--t4);letter-spacing:.02em}
+.accs[data-n="3"] .gg{max-width:84px}
+.accs[data-n="3"] .gmid b{font-size:17px}
+.accs[data-n="1"] .gg{max-width:132px}
+.accs[data-n="1"] .gmid b{font-size:25px}
+
+/* cardul de cont poartă culoarea lui */
+.accd{position:relative;overflow:hidden;text-align:center}
+.accd:not(.none):before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--ac) 34%,transparent),color-mix(in srgb,var(--ac) 7%,transparent) 55%,transparent 80%)}
+.accd:not(.none){border-color:color-mix(in srgb,var(--ac) 38%,var(--edge))}
+.accd .an,.accd .gwrap,.accd .arisk{position:relative}
+.accd .an{text-align:center}
+
+/* rezultatul zilei se colorează după cum a mers ziua */
+body[data-day="pos"] .hero{border-color:color-mix(in srgb,var(--win) 34%,var(--edge));
+  background:linear-gradient(168deg,color-mix(in srgb,var(--win) 26%,transparent),transparent 60%),var(--surf)}
+body[data-day="neg"] .hero{border-color:color-mix(in srgb,var(--loss) 34%,var(--edge));
+  background:linear-gradient(168deg,color-mix(in srgb,var(--loss) 26%,transparent),transparent 60%),var(--surf)}
+
+/* cardul lunii primeşte acelaşi tratament, mai discret */
+.glass.month{position:relative;overflow:hidden}
+.glass.month:before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--teal) 20%,transparent),transparent 62%)}
+.glass.month>*{position:relative}
+
+@media (hover:hover) and (min-width:1000px){
+  .glass,.card{transition:transform .2s cubic-bezier(.2,.75,.3,1),box-shadow .2s,border-color .2s}
+  .glass:hover,.card:hover{transform:translateY(-4px);
+    box-shadow:var(--surf-sh),0 22px 44px -26px rgba(0,0,0,.9);
+    border-color:color-mix(in srgb,var(--teal) 24%,var(--edge))}
+  .accd:not(.none):hover{border-color:color-mix(in srgb,var(--ac) 48%,var(--edge))}
+}
+@media (prefers-reduced-motion:reduce){.glass,.card{transition:none}.gg circle{transition:none}}
+
 </style>
 
 <div class="bgstack" aria-hidden="true">
@@ -1026,6 +1076,7 @@ html.lite .clk,html.lite .nav ul,html.lite .queue,html.lite .list{
           <div class="f"><label for="fSetupTxt">Tip setup</label><input id="fSetupTxt" placeholder="OSG/SLG"></div>
         </div>
         <div class="f"><label for="fShot">Screenshot TradingView</label><input id="fShot" type="url" inputmode="url" placeholder="https://www.tradingview.com/x/…"></div>
+        <div class="f gul-only" hidden><span class="lbl" id="lTrend">Context piață</span><div class="seg big" id="sTrend" role="group" aria-labelledby="lTrend"></div></div>
         <div class="f"><label for="fCom">Comentarii</label><textarea id="fCom" placeholder="ex: Trend + Liq"></textarea></div>
         <div class="warns" id="warns" aria-live="polite"></div>
         <div class="calc" id="calc"></div>
@@ -1352,7 +1403,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="30.11.2026 19:25";   /* amprenta versiunii */
+var BUILD="01.12.2026 21:05";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -1601,7 +1652,7 @@ if($("btnShareRevoke")) $("btnShareRevoke").onclick=async function(){
     shareMsg("Link anulat. Cine îl avea nu mai are acces.","ok"); }
   catch(e){ shareMsg(failText(e),"no"); }
   finally{ b.disabled=false; b.textContent="Anulează linkul"; delete b.dataset.arm; } };
-var f={dest:"LIVE",inst:"DAX",dir:"SELL",mss:"NORMAL",res:"",re:"0"}, liqDirty=false, setupDirty=false;
+var f={dest:"LIVE",inst:"DAX",dir:"SELL",mss:"NORMAL",res:"",re:"0",trend:""}, liqDirty=false, setupDirty=false;
 /* manual date/time */
 function digitsPadded(v,sep){ var parts=v.split(sep); return parts.map(function(p,i){ p=p.replace(/\D/g,""); return (i<parts.length-1&&p.length===1)?"0"+p:p; }).join(""); }
 function fmtDateInput(v){ var d=digitsPadded(v,/[.\/,\- ]/).slice(0,8), end=/[.\/,\- ]$/.test(v);
@@ -1633,6 +1684,22 @@ function seg(elm,opts,onPick,labels,getVal){ elm.textContent="";
   elm._get=getVal; }
 function paintSeg(elm){ var v=elm._get(); Array.prototype.forEach.call(elm.children,function(b){ b.setAttribute("aria-pressed", b.dataset.v===v); }); }
 seg($("sDest"),["LIVE","TOTW","BT","GUL"],function(v){ f.dest=v; buildInst(); paint(); update(); },["Live","TOTW","Backtest","GU Locale"],function(){return f.dest;});
+/* context piață pentru GU Locale: scrie cuvântul în Comentarii, păstrând restul textului */
+var TRENDS=["Contra trend","Cu trend","Lateral"];
+function trendOf(txt){ txt=" "+(txt||"").toLowerCase()+" ";
+  if(/contra[\s-]*trend/.test(txt)) return "Contra trend";
+  if(/[^a-z]cu[\s-]*trend/.test(txt)) return "Cu trend";
+  if(/[^a-z]lateral/.test(txt)) return "Lateral";
+  return ""; }
+function setTrend(v){
+  var box=$("fCom"), rest=box.value;
+  TRENDS.forEach(function(t){
+    rest=rest.replace(new RegExp("(^|\u00b7)\\s*"+t+"\\s*(\u00b7)?","i"),"$1"); });
+  rest=rest.replace(/\s*\u00b7\s*/g," \u00b7 ").replace(/^[\s\u00b7]+|[\s\u00b7]+$/g,"").trim();
+  f.trend=(f.trend===v?"":v);
+  box.value=f.trend?(rest?f.trend+" \u00b7 "+rest:f.trend):rest;
+  paint(); update(); }
+seg($("sTrend"),TRENDS,setTrend,TRENDS,function(){ return f.trend; });
 function liqOpts(){ return DESTS[f.dest].liqs||LIQS; }
 function buildLiq(){ var sel=$("fLiq"); if(!sel) return; var want=liqOpts(), cur=sel.value;
   if(sel.options.length===want.length && Array.prototype.every.call(sel.options,function(o,i){return o.value===want[i];})) return;
@@ -1646,13 +1713,14 @@ function buildInst(){ var opts=DESTS[f.dest].insts; if(opts.indexOf(f.inst)<0) f
   seg($("sInst"),opts,function(v){f.inst=v;paint();update();},null,function(){return f.inst;});
   buildLiq();
   $("destHint").textContent=DESTS[f.dest].hint+(f.dest==="GUL"?gulHint():"");
-  Array.prototype.forEach.call(document.querySelectorAll(".disc-only"),function(e){ e.hidden=f.dest!=="LIVE"; }); }
+  Array.prototype.forEach.call(document.querySelectorAll(".disc-only"),function(e){ e.hidden=f.dest!=="LIVE"; });
+  Array.prototype.forEach.call(document.querySelectorAll(".gul-only"),function(e){ e.hidden=f.dest!=="GUL"; }); }
 buildInst();
 seg($("sRe"),["0","1"],function(v){f.re=v;paint();update();},["Fără re-entry","RE-ENTRY"],function(){return f.re;});
 seg($("sDir"),["BUY","SELL"],function(v){f.dir=v;paint();update();},["Long","Short"],function(){return f.dir;});
 seg($("sMss"),["NORMAL","AGRESIV"],function(v){f.mss=v;paint();update();},["Normal","Agresiv"],function(){return f.mss;});
 seg($("sRes"),["","WIN","LOSE","BREAK EVEN"],function(v){f.res=v;paint();update();},["—","TP","SL","BE"],function(){return f.res;});
-function paint(){ ["sDest","sInst","sDir","sMss","sRes","sRe"].forEach(function(id){ paintSeg($(id)); }); }
+function paint(){ ["sDest","sInst","sDir","sMss","sRes","sRe","sTrend"].forEach(function(id){ if($(id)) paintSeg($(id)); }); }
 SETUPS.forEach(function(v){ $("fSetup").appendChild(el("option",null,v)); });
 $("fLiq").value="LIQ LOCALA"; $("fSetup").value="SLG+OSG"; buildLiq();
 
@@ -2209,6 +2277,7 @@ function update(){
 $("fDate").addEventListener("input",function(ev){ var e=$("fDate"); if(ev.inputType&&ev.inputType.indexOf("delete")===0) return; e.value=fmtDateInput(e.value); });
 $("fTime").addEventListener("input",function(ev){ var e=$("fTime"); if(ev.inputType&&ev.inputType.indexOf("delete")===0) return; e.value=fmtTimeInput(e.value); });
 ["fDate","fTime","fLiq","fSetup","fNews","fCtx","fShot","fCom"].forEach(function(id){ $(id).addEventListener("input",update); $(id).addEventListener("change",update); });
+$("fCom").addEventListener("input",function(){ var t=trendOf(this.value); if(t!==f.trend){ f.trend=t; paint(); } });
 $("fLiqTxt").addEventListener("input",function(){ liqDirty=true; });
 $("fSetupTxt").addEventListener("input",function(){ setupDirty=true; });
 function showAccts(){ paintAccs(); renderAccts(); }
@@ -2222,11 +2291,28 @@ function renderAccts(){ var box=$("accs"); if(!box) return;
     var v=accPct(a), tg=+a.target||10, c=ACC_COLORS[i%ACC_COLORS.length], col=(v<0?"var(--loss)":c);
     var f=Math.max(0,Math.min(1,v/tg));
     var rgb=(v<0?"255,94,112":(i%2?"169,140,255":"47,227,154"));
-    return '<div class="glass accd"><div class="an">'+esc(a.name)+'</div>'+
-      '<div class="av" style="color:'+(v?col:"var(--t3)")+'">'+fmtPct(v)+'</div>'+
-      '<div class="ring"><i style="width:'+(f*100).toFixed(1)+'%;background:linear-gradient(90deg,rgba('+rgb+',.35),'+col+');'+
-      'box-shadow:0 0 10px rgba('+rgb+',.8)"></i></div>'+
-      '<div class="at">din '+tg+'%</div>'+accRisk(a)+'</div>'; }).join(""); }
+    var lz=+a.ddDay||3, lt=+a.ddMax||10,
+        dd=Math.max(Math.min(1,accDay(a)/lz),Math.min(1,accDD(a)/lt)),
+        dcol=dd>=.75?"var(--loss)":(dd>=.4?"var(--warn)":"var(--teal)");
+    return '<div class="glass accd" style="--ac:'+(v<0?"#FF5E70":c)+';--arg:'+rgb+'">'+
+      '<div class="an">'+esc(a.name)+'</div>'+
+      gauge(f,col,rgb,dd,dcol,v?col:"var(--t3)",fmtPct(v),"din "+tg+"%")+
+      accRisk(a)+'</div>'; }).join(""); }
+/* inel de progres: arcul mare = cât din target, arcul mic = cât din bugetul de pierdere */
+function gauge(f,col,rgb,dd,dcol,vcol,val,sub){
+  var R=40, r2=30, C=2*Math.PI*R, C2=2*Math.PI*r2, S=C*.75, S2=C2*.75;
+  function arc(r,len,all,stroke,cls,glow){
+    return '<circle class="'+cls+'" cx="50" cy="50" r="'+r+'" stroke="'+stroke+'" '+
+      'stroke-dasharray="'+len.toFixed(1)+' '+(all*2).toFixed(1)+'"'+
+      (glow?' style="filter:drop-shadow(0 0 4px rgba('+rgb+',.9))"':'')+'/>'; }
+  return '<div class="gwrap"><svg class="gg" viewBox="0 0 100 100" aria-hidden="true">'+
+    '<g transform="rotate(135 50 50)">'+
+      arc(R,S,C,"var(--gtrack)","gt",0)+
+      arc(R,S*f,C,col,"gv",1)+
+      arc(r2,S2,C2,"var(--gtrack2)","gt2",0)+
+      (dd>.004?arc(r2,S2*dd,C2,dcol,"gd",0):"")+
+    '</g></svg>'+
+    '<div class="gmid"><b style="color:'+vcol+'">'+val+'</b><span>'+sub+'</span></div></div>'; }
 function accRisk(a){
   var dz=accDay(a), dt=accDD(a), lz=+a.ddDay||3, lt=+a.ddMax||10;
   if(!dz && !dt) return '<div class="arisk ok"><i style="width:0"></i><span>Buget intact · '+lz+'% zi / '+lt+'% total</span></div>';
@@ -2301,11 +2387,11 @@ if($("btnAccAdd")) $("btnAccAdd").onclick=function(){
 function resetForm(keepDate){ editing=null; editRow=null; $("btnDirect").textContent="Adaugă în Sheets"; $("btnSave").hidden=true; f.res=""; f.re="0";
   if(!keepDate) $("fDate").value=roDate(todayISO());
   $("fTime").value="";
-  $("fCtx").value=""; $("fShot").value=""; $("fCom").value=""; $("fNews").value="───";
+  $("fCtx").value=""; $("fShot").value=""; $("fCom").value=""; $("fNews").value="───"; f.trend="";
   liqDirty=false; setupDirty=false; $("formTitle").textContent="Trade nou"; $("formHead").hidden=true; $("btnSave").textContent="Salvează la „De trimis”"; $("btnNew").hidden=true; paint(); update(); }
 function loadForm(t){ editing=t.id; f.dest=t.dest||"LIVE"; f.inst=t.inst; buildInst(); f.dir=t.dir; f.mss=t.mss; f.res=t.res||""; f.re=t.re?"1":"0";
   $("fDate").value=roDate(t.date); $("fTime").value=t.time; $("fLiq").value=t.liq; $("fSetup").value=t.setup; $("fNews").value=t.news||"───";
-  $("fCtx").value=t.ctx||""; $("fShot").value=t.shot||""; $("fCom").value=t.com||"";
+  $("fCtx").value=t.ctx||""; $("fShot").value=t.shot||""; $("fCom").value=t.com||""; f.trend=trendOf(t.com);
   $("fLiqTxt").value=t.liqTxt||liqDisc(t.liq); $("fSetupTxt").value=t.setupTxt||setupDisc(t.setup); liqDirty=!!t.liqTxt; setupDirty=!!t.setupTxt;
   $("formTitle").textContent="Editezi tradeul"; $("formHead").hidden=false; $("btnSave").hidden=false; $("btnSave").textContent="Salvează modificările"; $("btnNew").hidden=false; paint(); update();
   $("form").scrollIntoView({behavior:"smooth",block:"start"}); }
@@ -2314,7 +2400,7 @@ function loadSheetRow(t){
   f.dest="LIVE"; f.inst=t.inst; buildInst(); f.dir=t.dir||"BUY"; f.mss=t.mss||"NORMAL"; f.res=t.res||""; f.re=t.re?"1":"0";
   $("fDate").value=roDate(t.date); $("fTime").value=t.time||"";
   if(t.liq) $("fLiq").value=t.liq; if(t.setup) $("fSetup").value=t.setup;
-  $("fNews").value=t.news||"───"; $("fCtx").value=""; $("fShot").value=t.shot||""; $("fCom").value=t.com||"";
+  $("fNews").value=t.news||"───"; $("fCtx").value=""; $("fShot").value=t.shot||""; $("fCom").value=t.com||""; f.trend=trendOf(t.com);
   liqDirty=false; setupDirty=false;
   $("formTitle").textContent="Editezi rândul "+t.row+" din Sheets";
   $("formHead").hidden=false; $("btnNew").hidden=false;
