@@ -1035,6 +1035,11 @@ body[data-day="neg"] .hero{border-color:color-mix(in srgb,var(--loss) 34%,var(--
 .dayx{margin:-4px 0 10px}
 .dayx .rbx{margin:0}
 
+
+.rb-empty{padding:2px 0 11px}
+.rb-empty b{display:block;font-size:14.5px;font-weight:600;letter-spacing:-.02em}
+.rb-empty span{display:block;font-size:12px;color:var(--t3);margin-top:4px;line-height:1.5}
+
 </style>
 
 <div class="bgstack" aria-hidden="true">
@@ -1514,7 +1519,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="06.12.2026 02:00";   /* amprenta versiunii */
+var BUILD="06.12.2026 02:20";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -2723,8 +2728,12 @@ function tradeFrame(t,x,k){
   return h+'</div>'; }
 function rbRender(){
   var box=$("rbal"); if(!box) return;
-  if(typeof mtHas!=="function" || !mtHas()){ box.hidden=true; return; }
   box.hidden=false;
+  if(typeof mtHas!=="function" || !mtHas()){
+    box.innerHTML='<div class="rb-empty"><b>Sold real</b>'+
+      '<span>Încarcă poza din MT5 — raportul de cont pentru soldul de pornire, apoi History pentru fiecare zi.</span></div>'+
+      '<button type="button" class="rb-add" id="rbAdd" style="margin-top:0">Încarcă poza din MT5</button>';
+    return; }
   var a=mtAcc(), b=mt5.base, bal=mtReal(a), start=b?(+b.bal||0):(+(a&&a.size)||10000);
   var keys=Object.keys(mt5.days).filter(function(k){ return !b||k>b.day; }).sort();
   var run=start, pts=[start];
