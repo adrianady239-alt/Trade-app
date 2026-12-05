@@ -1031,6 +1031,10 @@ body[data-day="neg"] .hero{border-color:color-mix(in srgb,var(--loss) 34%,var(--
 .rbx-no{margin:0;padding:10px 13px;font-size:12px;color:var(--t3);background:rgba(255,255,255,.03)}
 .rb-r.rb-sub{cursor:pointer}
 
+
+.dayx{margin:-4px 0 10px}
+.dayx .rbx{margin:0}
+
 </style>
 
 <div class="bgstack" aria-hidden="true">
@@ -1245,7 +1249,7 @@ body[data-day="neg"] .hero{border-color:color-mix(in srgb,var(--loss) 34%,var(--
         <div><i id="dbDot"></i><span id="dbTxt">Se încarcă tradeurile…</span></div>
       </div>
       <button type="button" class="ghost wide" id="btnReload" style="margin-top:12px">Încarcă din Sheets</button>
-      <p class="note" style="margin-top:11px">Versiunea <b id="buildTxt">—</b> · <button type="button" class="tiny" id="btnVer">Caută versiune nouă</button></p>
+      <p class="note" style="margin-top:11px">Versiunea <b id="buildTxt">—</b> <span id="srcTxt"></span> · <button type="button" class="tiny" id="btnVer">Caută versiune nouă</button></p>
       <p class="msg" id="verMsg" hidden></p>
     </div>
 
@@ -1510,7 +1514,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="06.12.2026 01:20";   /* amprenta versiunii */
+var BUILD="06.12.2026 02:00";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -2149,7 +2153,9 @@ function renderDay(){
   var r=A.filter(isCore).reduce(function(s,t){return s+(t.res?rOf(t.res):0);},0);
   $("dayTitle").textContent=ZILE_D[d.getDay()]+" "+roDate(selDay)+(A.length?" · "+fmtR(r)+" (DAX + GBPUSD)":"");
   if(!A.length){ list.appendChild(el("div","empty","Niciun trade în ziua asta.")); return; }
-  A.forEach(function(t){ list.appendChild(tradeCard(t)); });
+  A.forEach(function(t){ var c=tradeCard(t); list.appendChild(c);
+    if(typeof tradeFrame==="function"){ var w=el("div","dayx");
+      w.innerHTML=tradeFrame(t,mtDealOf(t),t.date); list.appendChild(w); } });
 }
 $("mPrev").onclick=function(){ var y=+calMonth.slice(0,4), m=+calMonth.slice(5,7)-2; if(m<0){m=11;y--;} calMonth=y+"-"+pad(m+1); renderCal(); };
 $("mNext").onclick=function(){ var y=+calMonth.slice(0,4), m=+calMonth.slice(5,7); if(m>11){m=0;y++;} calMonth=y+"-"+pad(m+1); renderCal(); };
@@ -2679,11 +2685,21 @@ function rbDeals(k){
       '<span class="rb-cv" aria-hidden="true">'+(on?"▴":"▾")+'</span></div>'+
       (on?rbDetail(x,k):""); }).join(""); }
 /* cadrul cu tot ce scrie în foaia LIVE despre tradeul ăsta */
-function rbDetail(x,k){
-  var t=mtFind(x,k), v=+x.money||0;
+function rbDetail(x,k){ return tradeFrame(mtFind(x,k),x,k); }
+/* tranzacția din MT5 care corespunde unui trade din foaie */
+function mtDealOf(t){
+  if(!t||!t.date||!mt5.days[t.date]) return null;
+  var ds=mt5.days[t.date].deals||[], i;
+  for(i=0;i<ds.length;i++){ var m=mtFind(ds[i],t.date);
+    if(m && (m.key?m.key===t.key:m.id===t.id)) return ds[i]; }
+  return null; }
+function tradeFrame(t,x,k){
+  x=x||null; var v=x?(+x.money||0):null;
   var cls=t?(resK(t)==="W"?"win":resK(t)==="L"?"loss":"be"):(v>0?"win":v<0?"loss":"be");
+  var cap=x?(esc(x.sym)+' '+(x.dir==="sell"?"sell":"buy")+' '+(x.lot!=null?x.lot:""))
+          :(t?esc(t.instRaw||t.inst)+' '+String(t.dir||"").toLowerCase():"trade");
   var h='<div class="rbx"><div class="rbx-h '+cls+'">'+
-    '<b>'+esc(x.sym)+' '+(x.dir==="sell"?"sell":"buy")+' '+(x.lot!=null?x.lot:"")+'</b>'+
+    '<b>'+cap+'</b>'+
     '<span>'+(t?esc(t.res||"în desfășurare"):"fără trade în foaie")+'</span></div><div class="rbx-b">';
   function row(a,b2){ if(b2==null||b2===""||b2==="───") return; h+='<div class="rbx-r"><span>'+a+'</span><b>'+esc(String(b2))+'</b></div>'; }
   if(t){
@@ -2698,10 +2714,11 @@ function rbDetail(x,k){
     if(t.com) row("Comentariu",t.com);
     if(t.row) row("Rând în foaie",t.row);
   }
-  h+='<div class="rbx-r"><span>Ieșire</span><b>'+(x.time||"—")+' · '+dmyShort(x.day||k)+'</b></div>'+
-     '<div class="rbx-r"><span>Rezultat în bani</span><b style="color:'+(v>0?"var(--win)":v<0?"var(--loss)":"var(--t1)")+'">'+mtMoney(v)+'</b></div>';
+  if(x){ h+='<div class="rbx-r"><span>Ieșire</span><b>'+(x.time||"—")+' · '+dmyShort(x.day||k||(t&&t.date))+'</b></div>'+
+     '<div class="rbx-r"><span>Lot</span><b>'+(x.lot!=null?x.lot:"—")+'</b></div>'+
+     '<div class="rbx-r"><span>Rezultat în bani</span><b style="color:'+(v>0?"var(--win)":v<0?"var(--loss)":"var(--t1)")+'">'+mtMoney(v)+'</b></div>'; }
   h+='</div>';
-  if(t&&t.shot) h+='<a class="rbx-shot" href="'+esc(t.shot)+'" target="_blank" rel="noopener">View trade</a>';
+  if(t&&t.shot&&/^https?:\/\//.test(t.shot)) h+='<a class="rbx-shot" href="'+esc(t.shot)+'" target="_blank" rel="noopener">View trade</a>';
   else if(!t) h+='<p class="rbx-no">Nu găsesc tradeul în foaia LIVE pentru ziua, instrumentul și direcția astea.</p>';
   return h+'</div>'; }
 function rbRender(){
@@ -3543,11 +3560,17 @@ async function checkVersion(manual){
     if(k[1]!==BUILD){ if($("newVer")) $("newVer").hidden=false;
       say3("Pe server e versiunea "+k[1]+", tu ai "+BUILD+". Apasă „Încarcă acum” sus.","ok"); }
     else if(manual) say3("Ai ultima versiune ("+BUILD+").","ok");
-  }catch(e){ if(manual) say3("N-am putut verifica: "+(e&&e.message||e),"no"); }
+  }catch(e){ if(manual) say3(location.protocol==="file:"
+      ? "Aplicația e deschisă ca fișier de pe calculator, nu de pe site. Deschide linkul github.io ca să primești versiunile noi."
+      : "N-am putut verifica: "+(e&&e.message||e),"no"); }
   finally{ if(manual && b){ b.disabled=false; b.textContent="Caută versiune nouă"; } } }
 checkVersion=once(checkVersion);
 if($("btnVer")) $("btnVer").onclick=function(){ checkVersion(true); };
 setTimeout(function(){ checkVersion(false); },4000);
+/* de unde e deschisă aplicația — ca să se vadă dacă rulează de pe site sau dintr-un fișier descărcat */
+(function(){ var e=$("srcTxt"); if(!e) return;
+  e.textContent=(location.protocol==="file:")?"· fișier local pe calculator":("· de pe "+location.hostname);
+  if(location.protocol==="file:") e.style.color="var(--warn)"; })();
 setTimeout(function(){ if(!mcp) return;
   if(!btCount() || (Date.now()-btAt)>2*3600*1000) loadBT(true); },2500);
 document.addEventListener("visibilitychange",function(){ if(!document.hidden) checkVersion(false); });
