@@ -1519,7 +1519,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="06.12.2026 02:20";   /* amprenta versiunii */
+var BUILD="06.12.2026 03:00";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -2528,10 +2528,16 @@ function paintAccs(){ var box=$("accList"); if(!box) return;
    Sold real din MT5 — poza din History, citită în aplicație
    ============================================================ */
 var MTK="tradeapp-mt5", mt5={days:{},acc:null,base:null};
-try{ var _m=JSON.parse(localStorage.getItem(MTK)||"null"); if(_m&&_m.days){ mt5.days=_m.days; mt5.acc=_m.acc||null; mt5.base=_m.base||null; } }catch(e){}
+try{ var _m=JSON.parse(localStorage.getItem(MTK)||"null"); if(_m&&_m.days){ mt5.days=_m.days; mt5.acc=_m.acc||null; mt5.base=_m.base||null; mt5.seed1=_m.seed1||0; } }catch(e){}
 function mtAcc(){ var l=accLive(); if(!l.length) return null;
   var a=null,i; for(i=0;i<l.length;i++) if(l[i].id===mt5.acc) a=l[i];
   return a||l[0]; }
+/* tradeurile din contul Live FTMO, citite din pozele MT5 — se pun o singură dată */
+var MT_SEED={"base": {"bal": 10000, "day": "2026-10-27", "at": 0}, "days": {"2026-11-13": {"prof": 200.72, "comm": -5.2, "net": 195.52, "deals": [{"sym": "GBPUSD", "dir": "sell", "lot": 1.04, "money": 200.72, "day": "2026-11-13", "time": "17:45", "t0": "17:12", "po": 1.32408, "pc": 1.32215, "sl": 1.32405, "tp": 1.32214, "chg": -5.2, "tk": "200414036"}], "n": 1, "swap": 0, "at": 0}, "2026-11-19": {"prof": -208.11, "comm": -6.5, "net": -214.61, "deals": [{"sym": "GER40.cash", "dir": "buy", "lot": 1.9, "money": -101.51, "day": "2026-11-19", "time": "17:19", "t0": "16:53", "po": 25701.27, "pc": 25652.94, "sl": 25653.03, "tp": 25801.7, "chg": 0, "tk": "201963948"}, {"sym": "GBPUSD", "dir": "buy", "lot": 1.3, "money": -106.6, "day": "2026-11-19", "time": "19:05", "t0": "19:01", "po": 1.31108, "pc": 1.31026, "sl": 1.31031, "tp": 1.31283, "chg": -6.5, "tk": "202029405"}], "n": 2, "swap": 0, "at": 0}, "2026-11-23": {"prof": -103.36, "comm": -3.8, "net": -107.16, "deals": [{"sym": "GBPUSD", "dir": "buy", "lot": 0.76, "money": -103.36, "day": "2026-11-23", "time": "17:54", "t0": "17:35", "po": 1.3043, "pc": 1.30294, "sl": 1.30295, "tp": 1.3073, "chg": -3.8, "tk": "202829241"}], "n": 1, "swap": 0, "at": 0}, "2026-11-27": {"prof": -99.15, "comm": 0, "net": -99.15, "deals": [{"sym": "GER40.cash", "dir": "sell", "lot": 3.2, "money": -99.15, "day": "2026-11-27", "time": "19:59", "t0": "19:20", "po": 25476.04, "pc": 25504.17, "sl": 25505.19, "tp": 25414.18, "chg": 0, "tk": "204485689"}], "n": 1, "swap": 0, "at": 0}, "2026-12-03": {"prof": -203.52, "comm": -14.46, "net": -217.98, "deals": [{"sym": "GBPUSD", "dir": "sell", "lot": 1.4, "money": -107.8, "day": "2026-12-03", "time": "13:03", "t0": "12:53", "po": 1.29784, "pc": 1.29861, "sl": 1.29858, "tp": 1.29633, "chg": -7.0, "tk": "206298501"}, {"sym": "GBPUSD", "dir": "sell", "lot": 1.49, "money": 4.47, "day": "2026-12-03", "time": "14:41", "t0": "13:40", "po": 1.29837, "pc": 1.29834, "sl": 1.29832, "tp": 1.29671, "chg": -7.46, "tk": "206325917"}, {"sym": "GER40.cash", "dir": "sell", "lot": 2.9, "money": -100.19, "day": "2026-12-03", "time": "19:42", "t0": "18:20", "po": 25816.74, "pc": 25848.47, "sl": 25848.9, "tp": 25740.68, "chg": 0, "tk": "206491729"}], "n": 3, "swap": 0, "at": 0}}};
+(function(){ if(mt5.seed1) return;
+  if(!mt5.base) mt5.base=MT_SEED.base;
+  Object.keys(MT_SEED.days).forEach(function(k){ if(!mt5.days[k]) mt5.days[k]=MT_SEED.days[k]; });
+  mt5.seed1=1; try{ localStorage.setItem(MTK,JSON.stringify(mt5)); }catch(e){} })();
 function mtSave(){ try{ localStorage.setItem(MTK,JSON.stringify(mt5)); }catch(e){} }
 function mtNum(x){
   if(x==null) return null;
@@ -2719,11 +2725,17 @@ function tradeFrame(t,x,k){
     if(t.com) row("Comentariu",t.com);
     if(t.row) row("Rând în foaie",t.row);
   }
-  if(x){ h+='<div class="rbx-r"><span>Ieșire</span><b>'+(x.time||"—")+' · '+dmyShort(x.day||k||(t&&t.date))+'</b></div>'+
+  if(x){
+    if(x.po!=null&&x.pc!=null) h+='<div class="rbx-r"><span>Preț</span><b>'+x.po+' → '+x.pc+'</b></div>';
+    if(x.sl!=null) h+='<div class="rbx-r"><span>S/L</span><b>'+x.sl+'</b></div>';
+    if(x.tp!=null) h+='<div class="rbx-r"><span>T/P</span><b>'+x.tp+'</b></div>';
+    h+='<div class="rbx-r"><span>Ieșire</span><b>'+(x.t0?x.t0+" → ":"")+(x.time||"—")+' · '+dmyShort(x.day||k||(t&&t.date))+'</b></div>'+
      '<div class="rbx-r"><span>Lot</span><b>'+(x.lot!=null?x.lot:"—")+'</b></div>'+
+     (x.chg?'<div class="rbx-r"><span>Comision</span><b>'+mtMoney(x.chg)+'</b></div>':'')+
+     (x.tk?'<div class="rbx-r"><span>Ticket</span><b>#'+x.tk+'</b></div>':'')+
      '<div class="rbx-r"><span>Rezultat în bani</span><b style="color:'+(v>0?"var(--win)":v<0?"var(--loss)":"var(--t1)")+'">'+mtMoney(v)+'</b></div>'; }
   h+='</div>';
-  if(t&&t.shot&&/^https?:\/\//.test(t.shot)) h+='<a class="rbx-shot" href="'+esc(t.shot)+'" target="_blank" rel="noopener">View trade</a>';
+  if(t&&t.shot&&/^https?:\/\//.test(t.shot)) h+='<a class="rbx-shot" href="'+esc(t.shot)+'" target="_blank" rel="noopener">Vezi trade</a>';
   else if(!t) h+='<p class="rbx-no">Nu găsesc tradeul în foaia LIVE pentru ziua, instrumentul și direcția astea.</p>';
   return h+'</div>'; }
 function rbRender(){
@@ -2731,7 +2743,7 @@ function rbRender(){
   box.hidden=false;
   if(typeof mtHas!=="function" || !mtHas()){
     box.innerHTML='<div class="rb-empty"><b>Sold real</b>'+
-      '<span>Încarcă poza din MT5 — raportul de cont pentru soldul de pornire, apoi History pentru fiecare zi.</span></div>'+
+'</div>'+
       '<button type="button" class="rb-add" id="rbAdd" style="margin-top:0">Încarcă poza din MT5</button>';
     return; }
   var a=mtAcc(), b=mt5.base, bal=mtReal(a), start=b?(+b.bal||0):(+(a&&a.size)||10000);
