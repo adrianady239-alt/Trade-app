@@ -1224,6 +1224,7 @@ body[data-day="neg"] .hero{border-color:color-mix(in srgb,var(--loss) 34%,var(--
       <div class="f"><label>Setup <span class="opt">opțional</span></label>
         <div class="seg wrapseg" id="kGap" role="group" aria-label="Tipul de gap"></div>
         <div class="seg" id="kLeg" role="group" aria-label="Leg" style="margin-top:8px"></div>
+        <div class="seg" id="kRe" role="group" aria-label="Re-entry" style="margin-top:8px"></div>
       </div>
       <div id="kOut"></div>
       <button type="button" class="ghost wide" id="kGo">Recalculează</button>
@@ -1403,7 +1404,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="01.12.2026 21:20";   /* amprenta versiunii */
+var BUILD="05.12.2026 19:05";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -1770,7 +1771,7 @@ function resPct(r){ return r==="WIN"?"+2%":r==="LOSE"?"-1%":r==="BREAK EVEN"?"BE
 function rOf(r){ var k=resK({res:r}); return k==="W"?2:k==="L"?-1:0; }
 function resKey(r){ var k=resK({res:r}); return k==="W"?"W":k==="L"?"L":k==="B"?"BE":"P"; }
 
-function checks(t){ var w=[];
+function checks(t,noDay){ var w=[];
   t=t||{}; t.inst=t.inst||""; t.liq=t.liq||""; t.setup=t.setup||""; t.mss=t.mss||"NORMAL"; t.dir=t.dir||"BUY";
   if(!t.date) return [{l:"no",m:"Data trebuie scrisă ca zz.ll.aaaa (ex: 13.11.2026)."}];
   if(!t.time) return [{l:"no",m:"Ora trebuie scrisă ca hh:mm (ex: 17:12)."}];
@@ -1803,8 +1804,6 @@ function checks(t){ var w=[];
   var txt=((t.com||"")+" "+(t.ctx||"")).toLowerCase();
   if(BAD_WORDS.some(function(b){return new RegExp("(^|[^a-zăâîșț])"+b).test(txt);})) w.push({l:"no",m:"Comentariu „mic / înghesuit / forțat / întârziat / cherry pick”: live 0W / 8L / 1BE."});
   var same=all().filter(function(x){return x.key!==("q:"+t.id) && x.date===t.date && CORE.indexOf(x.inst)>=0;});
-  if(core && same.length>=2) w.push({l:"no",m:"Al "+(same.length+1)+"-lea trade în ziua asta (max 2)."});
-  if(core && same.filter(function(x){return resK(x)==="L";}).length>=2) w.push({l:"no",m:"Ai deja 2 pierderi în ziua asta: stop."});
   if(core && !t.simz && t.date===todayISO()) accLive().forEach(function(ac){
     var dz=accDay(ac), dt=accDD(ac), lz=+ac.ddDay||3, lt=+ac.ddMax||10, risc=+cfgX.risk||1;
     if(dz+risc>=lz) w.push({l:"no",m:ac.name+": ai pierdut "+r1(dz)+"% azi, limita e "+lz+"%. Încă un SL te scoate."});
@@ -2772,7 +2771,7 @@ if($("avFile")) $("avFile").addEventListener("change",function(){
 avPaint();
 
 /* ---------- verificarea înainte de intrare ---------- */
-var kv={inst:"DAX",liq:"HOD",mss:"NORMAL",gap:"",slg:false,setup:"",iv:"",shot:null};
+var kv={inst:"DAX",liq:"HOD",mss:"NORMAL",gap:"",slg:false,setup:"",iv:"",re:false,shot:null};
 var GAPS=["OSG","TCG","TG","3G","3CG","MGS"];
 function kSetupOf(){ if(!kv.gap) return "";
   if(kv.gap==="MGS") return "MGS";
@@ -2782,10 +2781,10 @@ LIQS.forEach(function(v){ $("kLiq").appendChild(el("option",null,v)); });
 
 function hhmm(){ var d=new Date(); return pad(d.getHours())+":"+pad(d.getMinutes()); }
 var KVK="tradeapp-check";
-function kvSave(){ try{ localStorage.setItem(KVK,JSON.stringify({inst:kv.inst,liq:kv.liq,mss:kv.mss,gap:kv.gap,slg:kv.slg,iv:kv.iv,zi:kv.zi})); }catch(e){} }
+function kvSave(){ try{ localStorage.setItem(KVK,JSON.stringify({inst:kv.inst,liq:kv.liq,mss:kv.mss,gap:kv.gap,slg:kv.slg,re:kv.re,iv:kv.iv,zi:kv.zi})); }catch(e){} }
 function kvLoad(){ try{ var j=JSON.parse(localStorage.getItem(KVK)||"null"); if(!j) return;
   if(j.inst) kv.inst=j.inst; if(j.liq && LIQS.indexOf(j.liq)>=0) kv.liq=j.liq;
-  if(j.mss) kv.mss=j.mss; if(j.gap!=null) kv.gap=j.gap; kv.slg=!!j.slg;
+  if(j.mss) kv.mss=j.mss; if(j.gap!=null) kv.gap=j.gap; kv.slg=!!j.slg; kv.re=!!j.re;
   if(j.iv!=null && (j.iv==="" || INTERV.indexOf(j.iv)>=0)) kv.iv=j.iv;
   if(j.zi!=null && (j.zi==="" || ZILE_ORD.indexOf(j.zi)>=0)) kv.zi=j.zi;
   kv.setup=kSetupOf(); }catch(e){} }
@@ -2809,9 +2808,11 @@ seg($("kIv"),["","10:15 - 12:00","12:00 - 16:15","16:45 - 22:00"],function(v){ k
   ["Acum","10:15","12:00","16:45"],function(){return kv.iv;});
 seg($("kZi"),[""].concat(ZILE_ORD),function(v){ kv.zi=v; paintSeg($("kZi")); kClear(); },
   ["Azi"].concat(ZILE_SC),function(){return kv.zi||"";});
+seg($("kRe"),["0","1"],function(v){ kv.re=(v==="1"); paintSeg($("kRe")); kClear(); },
+  ["Prima intrare","Re-entry"],function(){return kv.re?"1":"0";});
 seg($("kLeg"),["0","1"],function(v){ if(kv.gap==="MGS") return; kv.slg=(v==="1");
   kv.setup=kSetupOf(); paintSetup(); kClear(); },["Primul leg","SLG"],function(){return kv.slg?"1":"0";});
-function paintSetup(){ paintSeg($("kGap")); paintSeg($("kLeg")); paintSeg($("kIv")); paintSeg($("kZi"));
+function paintSetup(){ paintSeg($("kGap")); paintSeg($("kLeg")); paintSeg($("kRe")); paintSeg($("kIv")); paintSeg($("kZi"));
   var off=(!kv.gap || kv.gap==="MGS");
   $("kLeg").classList.toggle("off",off);
   Array.prototype.forEach.call($("kLeg").children,function(b){ b.disabled=off; }); }
@@ -2839,7 +2840,7 @@ function ziDate(zi){ var i=ZILE_ORD.indexOf(zi); if(i<0) return todayISO();
   return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
 function kTrade(){ return {id:"__k",dest:"LIVE",inst:kv.inst,instRaw:kv.inst,
   date:(kv.zi?ziDate(kv.zi):todayISO()), simz:!!kv.zi, time:hhmm(),
-  res:"",dir:"BUY",liq:kv.liq,setup:kv.setup,mss:kv.mss,re:false,news:"───",com:"",ctx:""}; }
+  res:"",dir:"BUY",liq:kv.liq,setup:kv.setup,mss:kv.mss,re:!!kv.re,news:"───",com:"",ctx:""}; }
 function nTr(n){ return n===1?"1 trade":(n+" tradeuri"); }
 function wrCard(lab,st,hint){
   var empty=(st.n===0);
@@ -2897,17 +2898,46 @@ function kVerify(){
   var sFull=sub(function(x){ return x.liq===t.liq && ivOf(x)===iv && ziOk(x) &&
     String(x.mss||"").toUpperCase()===t.mss && (!t.setup || x.setup===t.setup); });
   var h='';
-  var w=checks(t), bad=w.filter(function(x){return x.l==="no";});
+  var w=checks(t,true), bad=w.filter(function(x){return x.l==="no";});
   if(bad.length) h+='<div class="kstop"><b>INVALID</b><ul>'+bad.map(function(x){return '<li>'+esc(x.m)+'</li>';}).join("")+'</ul></div>';
   h+='<div class="kiv">'+zi+(kv.zi?' · ales':'')+' · '+iv+(kv.iv?' · ales':' · acum '+t.time)+'</div>';
   h+=qualHtml(qualOf(pool,t.liq,t.setup),t.liq,t.setup);
-  h+='<div class="wrs">';
-  h+=wrCard("Lichiditate "+t.liq+" · "+zi, sLiq);
-  if(sSetLiq) h+=wrCard(t.setup+" pe "+t.liq+" · "+zi, sSetLiq);
-  h+=wrCard(t.liq+" în "+iv+" · "+zi, sLiqIv);
-  h+=wrCard((t.setup?t.setup+" + ":"")+t.liq+" · MSS "+(t.mss==="AGRESIV"?"agresiv":"normal")+" · "+iv+" · "+zi, sFull, "intrarea ta");
-  h+='</div>';
-  var best=sFull.n>=10?sFull:(sSetLiq&&sSetLiq.n>=10?sSetLiq:(sLiqIv.n>=10?sLiqIv:sLiq));
+  var best;
+  if(kv.re){
+    /* re-entry: eșantionul e mic, așa că mergem de la îngust spre larg */
+    var isRe=function(x){ return !!x.re; };
+    var rSetLiq=t.setup?sub(function(x){ return isRe(x) && x.liq===t.liq && x.setup===t.setup; }):null;
+    var rLiq=sub(function(x){ return isRe(x) && x.liq===t.liq; });
+    var rAll=sub(isRe);
+    var nSetLiq=t.setup?sub(function(x){ return !isRe(x) && x.liq===t.liq && x.setup===t.setup; }):null;
+    var nLiq=sub(function(x){ return !isRe(x) && x.liq===t.liq; });
+    var nAll=sub(function(x){ return !isRe(x); });
+    /* cea mai îngustă felie care are destule tradeuri */
+    var pick=(rSetLiq&&rSetLiq.n>=10)?{r:rSetLiq,n:nSetLiq,lab:t.setup+" pe "+t.liq,k:"set"}:
+             (rLiq.n>=10?{r:rLiq,n:nLiq,lab:t.liq,k:"liq"}:{r:rAll,n:nAll,lab:"tot "+instCode(t.inst),k:"all"});
+    h+='<div class="wrs">';
+    if(rSetLiq) h+=wrCard("Re-entry · "+t.setup+" pe "+t.liq, rSetLiq, pick.k==="set"?"intrarea ta":"");
+    h+=wrCard("Re-entry · "+t.liq, rLiq, pick.k==="liq"?"intrarea ta":"");
+    h+=wrCard("Re-entry · tot "+instCode(t.inst), rAll, pick.k==="all"?"intrarea ta":"");
+    h+='</div>';
+    var pw=function(st){ return st.wr==null?"–":Math.round(100*st.wr)+"%"; };
+    h+='<div class="dash">Re-entry vs prima intrare · '+esc(pick.lab)+'</div><div class="liqlist">'+
+      '<div class="liqr on"><span class="lq">Re-entry</span><span class="lw '+
+        ((pick.r.W+pick.r.L)>=10?(pick.r.wr<0.34?"bad":(pick.r.wr>=0.52?"good":"mid")):"thin")+'">'+pw(pick.r)+
+        '</span><span class="ln">'+pick.r.n+'</span></div>'+
+      '<div class="liqr"><span class="lq">Prima intrare</span><span class="lw '+
+        ((pick.n.W+pick.n.L)>=10?(pick.n.wr<0.34?"bad":(pick.n.wr>=0.52?"good":"mid")):"thin")+'">'+pw(pick.n)+
+        '</span><span class="ln">'+pick.n.n+'</span></div></div>';
+    best=pick.r;
+  } else {
+    h+='<div class="wrs">';
+    h+=wrCard("Lichiditate "+t.liq+" · "+zi, sLiq);
+    if(sSetLiq) h+=wrCard(t.setup+" pe "+t.liq+" · "+zi, sSetLiq);
+    h+=wrCard(t.liq+" în "+iv+" · "+zi, sLiqIv);
+    h+=wrCard((t.setup?t.setup+" + ":"")+t.liq+" · MSS "+(t.mss==="AGRESIV"?"agresiv":"normal")+" · "+iv+" · "+zi, sFull, "intrarea ta");
+    h+='</div>';
+    best=sFull.n>=10?sFull:(sSetLiq&&sSetLiq.n>=10?sSetLiq:(sLiqIv.n>=10?sLiqIv:sLiq));
+  }
   if(best.n>=10 && best.wr!=null){
     var vb=Math.round(100*best.wr);
     h+='<div class="kverd '+(vb<40?"no":(vb>=52?"ok":"mid"))+'">'+
