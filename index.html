@@ -851,7 +851,7 @@ html[data-theme="terminal"],html[data-theme="editorial"]{--fx-op:.3}
   background-repeat:repeat-x;background-position:0 50%;background-size:auto 100%;
   will-change:transform;backface-visibility:hidden;
   opacity:var(--fx-op);
-  animation:bgTile 46s linear infinite}
+  animation:bgTile var(--tdur,46s) linear infinite}
 @keyframes bgTile{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(var(--tile) * -1),0,0)}}
 
 .bgfx .tick{position:absolute;left:0;width:max-content;white-space:nowrap;
@@ -878,9 +878,8 @@ html.bgpause .bgfx *{animation-play-state:paused}
 /* --- pe PC fundalul e acoperit de carduri: îl facem mai dens, mai aprins
        și lăsăm cardurile ușor transparente ca să se vadă graficul prin ele --- */
 @media (min-width:1000px) and (prefers-reduced-motion:no-preference){
-  html[data-bg="candele"]{--fx-op:.85}
+  html[data-bg="candele"]{--fx-op:.55}
   html[data-bg="banda"]{--fx-op:.42}
-  html[data-bg="candele"] .bgfx .strip{animation-duration:62s}
   html[data-bg="candele"] .glass,html[data-bg="candele"] .card,
   html[data-bg="banda"] .glass,html[data-bg="banda"] .card{
     background:linear-gradient(168deg,color-mix(in srgb,var(--ink) 62%,transparent) 0%,
@@ -1425,7 +1424,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="05.12.2026 20:45";   /* amprenta versiunii */
+var BUILD="05.12.2026 21:10";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -1567,7 +1566,10 @@ function sizeTile(){ var box=$("bgfx"); if(!box) return;
   var h=window.innerHeight||600;
   /* pe PC dala înaltă face lumânări uriașe și rare; o limităm ca să rămână dense */
   if((window.innerWidth||0)>=1000) h=Math.min(h,430);
-  box.style.setProperty("--tile",(h*720/600).toFixed(2)+"px"); }
+  var tile=h*720/600;
+  box.style.setProperty("--tile",tile.toFixed(2)+"px");
+  /* dala mică trebuie parcursă mai repede, altfel pare că stă pe loc */
+  box.style.setProperty("--tdur",(tile/24).toFixed(1)+"s"); }
 function buildBg(id){
   var box=$("bgfx"); if(!box) return;
   box.textContent="";
