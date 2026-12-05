@@ -67,11 +67,11 @@ body{margin:0;background:var(--ink);color:var(--t1);font-family:var(--font);font
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.5'/></svg>")}
 
 /* fara bara de derulare vizibila la swipe */
-html{scrollbar-width:none;-ms-overflow-style:none;overflow-x:hidden}
+html{scrollbar-width:none;-ms-overflow-style:none;overflow-x:hidden;overscroll-behavior-y:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
 *{scrollbar-width:none}
 *::-webkit-scrollbar{width:0;height:0;display:none}
-body{overflow-x:hidden;overscroll-behavior-y:none}
+body{max-width:100%}
 .app{position:relative;z-index:1;max-width:620px;margin:0 auto;
   padding:max(12px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-left,0px))
           calc(116px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-right,0px))}
@@ -794,8 +794,9 @@ html[data-theme="editorial"] .primary,html[data-theme="editorial"] .verifbar{col
   .nav .badge{position:static;top:auto;right:auto;margin-left:auto}
 
   /* conținutul, centrat în restul ecranului */
-  .app{max-width:1180px;margin-right:auto;padding:22px 26px 46px;
-    margin-left:max(var(--rail),calc(var(--rail) + (100vw - var(--rail) - 1180px)/2))}
+  /* lăsăm mereu o margine liberă de fiecare parte, ca să se vadă fundalul live */
+  .app{width:calc(100vw - var(--rail) - 200px);max-width:1180px;margin-right:auto;padding:22px 26px 46px;
+    margin-left:max(var(--rail),calc(var(--rail) + (100vw - var(--rail) - min(1180px, 100vw - var(--rail) - 200px))/2))}
   .tb-mid{text-align:left;padding-left:3px}
   h1#viewTitle{margin:16px 2px 0;font-size:26px}
 
@@ -824,8 +825,8 @@ html[data-theme="editorial"] .primary,html[data-theme="editorial"] .verifbar{col
 }
 
 @media (min-width:1500px){
-  .app{max-width:1320px;
-    margin-left:max(var(--rail),calc(var(--rail) + (100vw - var(--rail) - 1320px)/2))}
+  .app{width:calc(100vw - var(--rail) - 280px);max-width:1320px;
+    margin-left:max(var(--rail),calc(var(--rail) + (100vw - var(--rail) - min(1320px, 100vw - var(--rail) - 280px))/2))}
 }
 
 @media (hover:hover) and (min-width:1000px){
@@ -873,6 +874,24 @@ html[data-theme="terminal"],html[data-theme="editorial"]{--fx-op:.3}
 /* ecranul e ascuns sau utilizatorul nu vrea mișcare → nu se consumă nimic */
 html.bgpause .bgfx *{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.bgfx{display:none}}
+
+/* --- pe PC fundalul e acoperit de carduri: îl facem mai dens, mai aprins
+       și lăsăm cardurile ușor transparente ca să se vadă graficul prin ele --- */
+@media (min-width:1000px) and (prefers-reduced-motion:no-preference){
+  html[data-bg="candele"]{--fx-op:.85}
+  html[data-bg="banda"]{--fx-op:.42}
+  html[data-bg="candele"] .bgfx .strip{animation-duration:62s}
+  html[data-bg="candele"] .glass,html[data-bg="candele"] .card,
+  html[data-bg="banda"] .glass,html[data-bg="banda"] .card{
+    background:linear-gradient(168deg,color-mix(in srgb,var(--ink) 62%,transparent) 0%,
+                                      color-mix(in srgb,var(--ink) 74%,transparent) 100%)}
+  html[data-bg="candele"] .nav ul,html[data-bg="banda"] .nav ul{
+    background-color:color-mix(in srgb,var(--ink) 66%,transparent)}
+  /* modul ușor rămâne opac: acolo contează cadrele, nu efectul */
+  html.lite[data-bg="candele"] .glass,html.lite[data-bg="candele"] .card,
+  html.lite[data-bg="banda"] .glass,html.lite[data-bg="banda"] .card{
+    background-color:color-mix(in srgb,var(--ink) 92%,transparent)}
+}
 
 
 /* ============================================================
@@ -1398,13 +1417,15 @@ var DEFAULT_ACCTS=["Cont Live - Ftmo 10k","Cont Challenge - IF 10k"];
 var DESTS={LIVE:{label:"Live",insts:INSTS,hint:"Se scrie în „🔆LIVE - Executii”. Apare în calendar și în jurnal."},
   TOTW:{label:"Trades of the week",insts:["DAX","GBPUSD"],hint:"Se scrie în „📊 TRADES OF THE  WEEK” (în afara eșantionului)."},
   BT:{label:"Backtest",insts:["DAX","GBPUSD","UK100"],hint:"Se scrie în foaia de backtest a instrumentului: DAX (500), GBPUSD (500) sau UK100."},
-  GUL:{label:"GU Locale",insts:["GBPUSD"],hint:"Backtest separat: se scrie în „GU - Locale”. Doar GBPUSD."}};
+  GUL:{label:"GU Locale",insts:["GBPUSD"],
+    liqs:LIQS.filter(function(x){ return x!=="LIQ MAJORA" && x!=="LIQ MAJORA+"; }),
+    hint:"Backtest separat: se scrie în „GU - Locale”. Doar GBPUSD."}};
 var TABS_SHEET={LIVE:"🔆LIVE - Executii",TOTW:"📊 TRADES OF THE  WEEK",BT_DAX:"DAX (500)",BT_GBPUSD:"GBPUSD (500)",BT_UK100:"UK100",GUL:"GU - Locale"};
 function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst]:TABS_SHEET[d]; }
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="05.12.2026 19:05";   /* amprenta versiunii */
+var BUILD="05.12.2026 20:45";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -1544,6 +1565,8 @@ function tickerText(){
    ca să nu se deformeze și ca bucla să cadă fix pe o dală */
 function sizeTile(){ var box=$("bgfx"); if(!box) return;
   var h=window.innerHeight||600;
+  /* pe PC dala înaltă face lumânări uriașe și rare; o limităm ca să rămână dense */
+  if((window.innerWidth||0)>=1000) h=Math.min(h,430);
   box.style.setProperty("--tile",(h*720/600).toFixed(2)+"px"); }
 function buildBg(id){
   var box=$("bgfx"); if(!box) return;
