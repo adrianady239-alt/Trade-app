@@ -962,6 +962,75 @@ body[data-day="neg"] .hero{border-color:color-mix(in srgb,var(--loss) 34%,var(--
 }
 @media (prefers-reduced-motion:reduce){.glass,.card{transition:none}.gg circle{transition:none}}
 
+
+/* ---- sold real din MT5 ---- */
+.mtsum{margin-top:13px;padding:12px 13px;border-radius:var(--r-s);background:var(--ctl);
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mtsum b{font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.mtsum .mtn{font-size:12px;color:var(--t3)}
+.mtr{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--edge);font-size:13px}
+.mtr:first-child{border-top:0}
+.mtr .mtd{flex:1;min-width:0}
+.mtr .mtd b{display:block;font-size:13.5px;font-weight:600}
+.mtr .mtd span{color:var(--t3);font-size:11.5px}
+.mtr .mtv{font-variant-numeric:tabular-nums;font-weight:700}
+.mtr .mtv.pos{color:var(--win)} .mtr .mtv.neg{color:var(--loss)}
+.mtvw{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.mtc{font-size:10.5px;color:var(--t3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mtr .mtx{border:0;background:none;color:var(--t3);font-size:18px;line-height:1;padding:0 4px;cursor:pointer}
+.mtr .mtx:active{color:var(--loss)}
+.mt-acc{font-size:12.5px;color:var(--t2);margin-top:4px}
+.accd .mtbal{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--t2);margin-top:2px;text-align:center}
+
+
+/* ---- Sold real pe Acasă ---- */
+.rbal{padding:15px 16px 6px}
+.rb-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.rb-bal{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.rb-bal small{font-size:16px;font-weight:600;color:var(--t2);margin-left:2px}
+.rb-who{font-size:11.5px;color:var(--t3);margin-top:4px}
+.rb-chg{text-align:right;font-variant-numeric:tabular-nums;font-size:13.5px;font-weight:700;line-height:1.35}
+.rb-chg span{display:block;font-size:11px;font-weight:500;color:var(--t3)}
+.rb-spark{display:block;width:100%;height:46px;margin:13px 0 2px}
+.rb-r{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid var(--sep)}
+.rb-r i{flex:0 0 7px;height:7px;border-radius:50%;display:block}
+.rb-d{flex:1;min-width:0}
+.rb-d b{display:block;font-size:13.5px;font-weight:600}
+.rb-d span{font-size:11px;color:var(--t3)}
+.rb-v{text-align:right;font-variant-numeric:tabular-nums}
+.rb-v b{display:block;font-size:14.5px;font-weight:700}
+.rb-v span{font-size:10.5px;color:var(--t3)}
+.rb-add{width:100%;margin:10px 0 9px;border:1px dashed var(--edge);border-radius:var(--r-s);
+  padding:11px;font:inherit;font-size:13px;font-weight:600;color:var(--t2);background:transparent;cursor:pointer}
+.rb-add:active{background:var(--ctl)}
+
+
+.rb-r.rb-top{cursor:pointer}
+.rb-r.rb-top.old{opacity:.45}
+.rb-r.rb-sub{padding-left:16px;border-top:1px dashed rgba(255,255,255,.07)}
+.rb-cv{color:var(--t3);font-size:11px;width:12px;text-align:right}
+
+
+/* cadrul de detalii, în stilul MT5 */
+.rbx{margin:2px 0 10px;border-radius:var(--r-s);overflow:hidden;border:1px solid var(--edge)}
+.rbx-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 13px;font-size:13px}
+.rbx-h b{font-weight:700;letter-spacing:-.01em}
+.rbx-h span{font-size:11px;color:var(--t2);text-transform:lowercase}
+.rbx-h.win{background:rgba(47,227,154,.13)} .rbx-h.win b{color:var(--win)}
+.rbx-h.loss{background:rgba(255,94,112,.13)} .rbx-h.loss b{color:var(--loss)}
+.rbx-h.be{background:rgba(255,255,255,.05)}
+.rbx-b{padding:4px 13px 10px;background:rgba(255,255,255,.022)}
+.rbx-r{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:6px 0;font-size:12.5px;
+  border-top:1px solid rgba(255,255,255,.05)}
+.rbx-r:first-child{border-top:0}
+.rbx-r span{color:var(--t3)}
+.rbx-r b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.rbx-shot{display:block;padding:11px 13px;text-align:center;font-size:12.5px;font-weight:600;
+  color:var(--teal);background:rgba(255,255,255,.03);border-top:1px solid var(--edge);text-decoration:none}
+.rbx-shot:active{background:var(--ctl)}
+.rbx-no{margin:0;padding:10px 13px;font-size:12px;color:var(--t3);background:rgba(255,255,255,.03)}
+.rb-r.rb-sub{cursor:pointer}
+
 </style>
 
 <div class="bgstack" aria-hidden="true">
@@ -1012,6 +1081,7 @@ body[data-day="neg"] .hero{border-color:color-mix(in srgb,var(--loss) 34%,var(--
     <div class="clocks" id="clocks"></div>
     <div class="ovlap" id="ovlapRow" hidden><span class="ol" id="ovlapL">—</span><span class="or" id="ovlapR"></span></div>
     <div class="accs" id="accs"></div>
+    <section class="glass card rbal" id="rbal" hidden></section>
 
   </div><div class="col">
     <div class="glass month">
@@ -1184,6 +1254,16 @@ body[data-day="neg"] .hero{border-color:color-mix(in srgb,var(--loss) 34%,var(--
       <button type="button" class="ghost wide" id="btnAccAdd" style="margin-top:11px">Adaugă cont</button>
       <p class="note">+2% la TP, −1% la SL, 0 la BE, doar pe Live. Contul închis se îngheață și trece în istoric.</p>
       <div class="acchist" id="accHist" hidden></div>
+    </div>
+
+    <div class="card"><h2>Sold real · MT5</h2>
+      <p class="hint" style="margin:-4px 0 11px">Poza din MT5 → History (tranzacțiile zilei) sau din raportul de cont (soldul întreg). Aplicația le citește și ține soldul la bănuț.</p>
+      <div class="f" style="margin-bottom:11px"><label for="mtAcc">Contul din poză</label><select id="mtAcc"></select></div>
+      <input type="file" id="mtFile" accept="image/*" hidden>
+      <button type="button" class="ghost wide" id="btnMt">Încarcă poza din MT5</button>
+      <p class="note" id="mtStat" hidden style="margin-top:9px"></p>
+      <div id="mtSum" hidden></div>
+      <div id="mtList"></div>
     </div>
 
 
@@ -1430,7 +1510,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="05.12.2026 21:55";   /* amprenta versiunii */
+var BUILD="06.12.2026 01:20";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -2374,6 +2454,8 @@ function renderAccts(){ var box=$("accs"); if(!box) return;
     return '<div class="glass accd" style="--ac:'+(v<0?"#FF5E70":c)+';--arg:'+rgb+'">'+
       '<div class="an">'+esc(a.name)+'</div>'+
       gauge(f,col,rgb,dd,dcol,v?col:"var(--t3)",fmtPct(v),"din "+tg+"%")+
+      (typeof mtHas==="function" && mtHas() && (mtAcc()||{}).id===a.id
+        ? '<div class="mtbal">real '+mtBal(mtReal(a))+' $</div>' : '')+
       accRisk(a)+'</div>'; }).join(""); }
 /* inel de progres: arcul mare = cât din target, arcul mic = cât din bugetul de pierdere */
 function gauge(f,col,rgb,dd,dcol,vcol,val,sub){
@@ -2431,6 +2513,254 @@ function paintAccs(){ var box=$("accList"); if(!box) return;
         '<span class="accv '+(v>0?"pos":v<0?"neg":"")+'">'+fmtPct(v)+'</span>'+
         '<div class="accold-a"><button type="button" class="tiny" data-a="open">Redeschide</button>'+
         '<button type="button" class="tiny danger" data-a="del">Șterge</button></div></div>'; }).join("")):""; } }
+/* ============================================================
+   Sold real din MT5 — poza din History, citită în aplicație
+   ============================================================ */
+var MTK="tradeapp-mt5", mt5={days:{},acc:null,base:null};
+try{ var _m=JSON.parse(localStorage.getItem(MTK)||"null"); if(_m&&_m.days){ mt5.days=_m.days; mt5.acc=_m.acc||null; mt5.base=_m.base||null; } }catch(e){}
+function mtAcc(){ var l=accLive(); if(!l.length) return null;
+  var a=null,i; for(i=0;i<l.length;i++) if(l[i].id===mt5.acc) a=l[i];
+  return a||l[0]; }
+function mtSave(){ try{ localStorage.setItem(MTK,JSON.stringify(mt5)); }catch(e){} }
+function mtNum(x){
+  if(x==null) return null;
+  var t=String(x).replace(/[−–—‐‑]/g,"-").replace(/[Oo]/g,"0").replace(/[sS](?=\d)/g,"5");
+  t=t.replace(/[^0-9.,\-]/g,"");
+  var neg=t.indexOf("-")>=0; t=t.replace(/-/g,"");
+  /* separatorul de zecimale e ultimul . sau , din sir */
+  var k=Math.max(t.lastIndexOf("."),t.lastIndexOf(","));
+  if(k>=0 && t.length-k-1<=2) t=t.slice(0,k).replace(/[.,]/g,"")+"."+t.slice(k+1);
+  else t=t.replace(/[.,]/g,"");
+  var v=parseFloat(t); if(!isFinite(v)) return null;
+  return neg?-v:v; }
+function mtMoney(v){ var a=Math.abs(v).toFixed(2).replace(".",",");
+  return (v<0?"−":"+")+a+" $"; }
+function mtBal(v){ var a=Math.abs(v).toFixed(2).split("."), g=a[0];
+  g=g.replace(/\B(?=(\d{3})+(?!\d))/g,"\u202f");
+  return (v<0?"\u2212":"")+g+","+a[1]; }
+function mtParse(txt){
+  var lines=String(txt||"").split(/\r?\n/).map(function(l){return l.trim();}).filter(Boolean);
+  var sum={}, deals=[], dates={};
+  lines.forEach(function(l,li){
+    var m=l.match(/^(Deposit|Profit|Swap|Commission|Balance)\b[^0-9\-−]*(.+)$/i);
+    if(m){ var v=mtNum(m[2]); if(v!=null) sum[m[1].toLowerCase()]=v; }
+    /* cititorul confundă literele: „sell" iese des „sel!", „se11", „buy" iese „bvy" */
+    var d=l.match(/\b([A-Z][A-Z0-9]{2,9}(?:\.[a-zA-Z]{2,6})?)\s+(s[e3][l1!|iI]{1,2}|b[uvw]y)\s+([0-9.,]+)\b(.*)$/);
+    if(d){ var nx=(lines[li+1]||"")+" "+l,
+        tm=nx.match(/(20\d\d)[.\-\/](\d{1,2})[.\-\/](\d{1,2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      deals.push({sym:d[1].toUpperCase(),dir:(/^b/i.test(d[2])?"buy":"sell"),lot:mtNum(d[3]),money:mtNum(d[4]),
+        day:tm?(tm[1]+"-"+pad(+tm[2])+"-"+pad(+tm[3])):null, time:tm?(pad(+tm[4])+":"+tm[5]):null}); }
+    var dt=l.match(/(20\d\d)[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
+    if(dt){ var k=dt[1]+"-"+pad(+dt[2])+"-"+pad(+dt[3]); dates[k]=(dates[k]||0)+1; }
+  });
+  var day=null,best=0; Object.keys(dates).forEach(function(k){ if(dates[k]>best){best=dates[k];day=k;} });
+  var net=(sum.balance!=null)?sum.balance
+        :((sum.profit||0)+(sum.swap||0)+(sum.commission||0));
+  /* raport de cont (FTMO/MT5): scrie soldul întreg, nu rezultatul unei zile */
+  var raport=/\b(equity|deposits|withdrawals|growth|gain|profit factor)\b/i.test(txt);
+  if(!deals.length && sum.balance!=null && (raport || Math.abs(sum.balance)>=1000))
+    return {mod:"sold",bal:sum.balance,day:day,ok:true};
+  var any=(sum.balance!=null||sum.profit!=null||deals.length>0);
+  return {mod:"zi",day:day,prof:sum.profit,swap:sum.swap,comm:sum.commission,net:net,deals:deals,ok:any}; }
+function mtStat(msg,busy){ var e=$("mtStat"); if(!e) return;
+  e.hidden=!msg; e.textContent=msg||""; e.style.color=busy?"var(--t3)":""; }
+var _tess=null;
+function mtOcr(file){
+  mtStat("Se încarcă cititorul de text…",true);
+  function go(){
+    mtStat("Se citește poza… poate dura 10–20 secunde.",true);
+    return Tesseract.recognize(file,"eng",{
+      logger:function(m){ if(m.status==="recognizing text")
+        mtStat("Se citește poza… "+Math.round(m.progress*100)+"%",true); }});
+  }
+  if(window.Tesseract) return go();
+  return new Promise(function(res,rej){
+    if(_tess) return _tess.then(function(){ go().then(res,rej); },rej);
+    _tess=new Promise(function(ok,no){
+      var sc=document.createElement("script");
+      sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+      sc.onload=ok; sc.onerror=function(){ no(new Error("fara internet")); };
+      document.head.appendChild(sc); });
+    _tess.then(function(){ go().then(res,rej); },rej); }); }
+function mtImport(file){
+  mtOcr(file).then(function(r){
+    var t=(r&&r.data&&r.data.text)||"";
+    var p=mtParse(t);
+    if(!p.ok){ mtStat("N-am găsit cifre în poză. Fă captura din MT5 → History, cu totalul de jos vizibil."); return; }
+    if(p.mod==="sold"){
+      mt5.base={bal:p.bal,day:p.day||todayISO(),at:Date.now()};
+      mtSave(); mtRender(); rbRender(); renderAccts();
+      mtStat("Sold de pornire: "+mtBal(p.bal)+" $ la "+dmyISO(mt5.base.day)+". Zilele de după el se adună peste."); return; }
+    var day=p.day||todayISO();
+    var exista=!!mt5.days[day];
+    mt5.days[day]={prof:p.prof,swap:p.swap,comm:p.comm,net:p.net,n:p.deals.length,
+      deals:p.deals,at:Date.now()};
+    mtSave(); mtRender(); rbRender(); renderAccts();
+    mtStat((exista?"Actualizat ":"Importat ")+dmyISO(day)+" · "+p.deals.length+" tranzacții · "+mtMoney(p.net));
+  }).catch(function(e){
+    mtStat("N-am putut citi poza: "+(e&&e.message==="fara internet"?"nu am internet pentru cititorul de text.":"încearcă o captură mai clară.")); }); }
+function dmyISO(iso){ var a=String(iso).split("-"); return a.length===3?(a[2]+"."+a[1]+"."+a[0]):iso; }
+var MT_INST={ "GER40.CASH":"DAX","GER40":"DAX","DE40":"DAX","DAX":"DAX","DE40.CASH":"DAX",
+  "GBPUSD":"GBPUSD","GBPUSD.":"GBPUSD" };
+function mtInst(sym){ sym=String(sym||"").toUpperCase();
+  if(MT_INST[sym]) return MT_INST[sym];
+  if(sym.indexOf("GER")===0||sym.indexOf("DE40")===0||sym.indexOf("DAX")===0) return "DAX";
+  if(sym.indexOf("GBPUSD")===0) return "GBPUSD";
+  if(sym.indexOf("US30")===0) return "US 30";
+  if(sym.indexOf("NAS")===0||sym.indexOf("US100")===0) return "NASDAQ";
+  if(sym.indexOf("UK100")===0) return "UK100";
+  return sym; }
+/* tradeul din foaie care se potrivește cu tranzacția din MT5:
+   aceeași zi, același instrument și aceeași direcție; ora din MT5 e ieșirea, deci
+   alegem intrarea cea mai apropiată dinaintea ei */
+function mtFind(d,dayIso){
+  var inst=mtInst(d.sym), dir=(d.dir==="sell"?"SELL":"BUY"), day=d.day||dayIso;
+  var c=all().filter(function(x){ return x.date===day && x.inst===inst &&
+    String(x.dir||"").toUpperCase()===dir; });
+  if(!c.length) return null;
+  if(c.length===1||!d.time) return c[0];
+  var m=mins(d.time), best=null, bd=1e9;
+  c.forEach(function(x){ var k=mins(x.time||"00:00"), diff=m-k;
+    if(diff<0) diff=Math.abs(diff)+10000;      /* intrările de după ieșire, ultimele */
+    if(diff<bd){ bd=diff; best=x; } });
+  return best||c[0]; }
+function mtShot(d,dayIso){ var t=mtFind(d,dayIso); return (t&&t.shot)?t.shot:""; }
+function mtNet(){ var b=mt5.base, s=0;
+  Object.keys(mt5.days).forEach(function(k){ if(!b||k>b.day) s+=(+mt5.days[k].net||0); });
+  return s; }
+function mtReal(a){ var b=mt5.base;
+  return (b?(+b.bal||0):(+(a&&a.size)||10000))+mtNet(); }
+function mtHas(){ return !!(mt5.base || Object.keys(mt5.days).length); }
+function mtRender(){
+  var list=$("mtList"); if(!list) return;
+  var keys=Object.keys(mt5.days).sort().reverse(), b=mt5.base;
+  list.innerHTML=keys.map(function(k){ var d=mt5.days[k], v=+d.net||0;
+    var vechi=b&&k<=b.day;
+    return '<div class="mtr"'+(vechi?' style="opacity:.45"':'')+'><div class="mtd"><b>'+dmyISO(k)+'</b><span>'+(d.n||0)+' tranzacții'+
+      (vechi?' · înainte de soldul de pornire, nu se adună':'')+'</span></div>'+
+      '<span class="mtvw"><span class="mtv '+(v>0?"pos":v<0?"neg":"")+'">'+mtMoney(v)+'</span>'+
+        (d.comm?'<span class="mtc">comision '+mtMoney(d.comm)+'</span>':'')+'</span>'+
+      '<button type="button" class="mtx" data-mtd="'+k+'" aria-label="Șterge ziua">×</button></div>'; }).join("")
+    + (b?'<div class="mtr"><div class="mtd"><b>Sold de pornire</b><span>din raportul de cont · '+dmyISO(b.day)+'</span></div>'+
+        '<span class="mtv">'+mtBal(b.bal)+' $</span>'+
+        '<button type="button" class="mtx" data-mtb="1" aria-label="Șterge soldul de pornire">×</button></div>':"");
+  var box=$("mtSum"); if(!box) return;
+  if(!mtHas()){ box.hidden=true; return; }
+  box.hidden=false;
+  var net=mtNet();
+  var nz=keys.filter(function(k){ return !b||k>b.day; }).length;
+  box.innerHTML='<div class="mtsum"><div><div class="mtn">'+(b?'De la soldul de pornire':'Rezultat real')+', '+nz+
+      (nz===1?' zi':' zile')+'</div><b class="'+(net<0?"neg":"pos")+'" style="color:'+(net<0?"var(--loss)":"var(--win)")+'">'+mtMoney(net)+'</b></div>'+
+    '<div style="text-align:right">'+(function(){ var a=mtAcc();
+      return a?'<div class="mt-acc">'+esc(a.name)+'</div><b>'+mtBal(mtReal(a))+' $</b>':''; })()+'</div></div>'; }
+/* ---------- cardul de pe Acasă: sold, evoluție, zile, tranzacții ---------- */
+var rbOpen={};
+function rbSpark(pts,col){
+  if(pts.length<2) return "";
+  var W=300,H=46,lo=Math.min.apply(null,pts),hi=Math.max.apply(null,pts),d=(hi-lo)||1;
+  var xy=pts.map(function(v,i){ return [i*(W/(pts.length-1)), H-4-((v-lo)/d)*(H-10)]; });
+  var line=xy.map(function(p,i){ return (i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1); }).join(" ");
+  var last=xy[xy.length-1];
+  return '<svg class="rb-spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+
+    '<defs><linearGradient id="rbg" x1="0" y1="0" x2="0" y2="1">'+
+    '<stop offset="0" stop-color="'+col+'" stop-opacity=".22"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs>'+
+    '<path d="'+line+' L'+W+','+H+' L0,'+H+' Z" fill="url(#rbg)"/>'+
+    '<path d="'+line+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+
+    '<circle cx="'+last[0].toFixed(1)+'" cy="'+last[1].toFixed(1)+'" r="3" fill="'+col+'"/></svg>'; }
+function rbDeals(k){
+  var d=mt5.days[k]||{}, ds=d.deals||[];
+  if(!ds.length) return '<div class="rb-r"><span class="rb-d"><span>Poza n-avea tranzacții citibile.</span></span></div>';
+  return ds.map(function(x,xi){
+    var v=+x.money||0, id=k+"#"+xi, on=!!rbOpen[id];
+    return '<div class="rb-r rb-sub'+(on?" on":"")+'" data-rbt="'+id+'"><i style="background:'+(v>0?"var(--win)":v<0?"var(--loss)":"var(--flat)")+'"></i>'+
+      '<div class="rb-d"><b>'+esc(instCode(mtInst(x.sym)))+' · '+(x.dir==="sell"?"Short":"Long")+'</b>'+
+      '<span>'+(x.lot!=null?x.lot+" lot":"")+(x.time?" · "+x.time:"")+'</span></div>'+
+      '<div class="rb-v"><b style="color:'+(v>0?"var(--win)":v<0?"var(--loss)":"var(--t2)")+'">'+mtMoney(v)+'</b></div>'+
+      '<span class="rb-cv" aria-hidden="true">'+(on?"▴":"▾")+'</span></div>'+
+      (on?rbDetail(x,k):""); }).join(""); }
+/* cadrul cu tot ce scrie în foaia LIVE despre tradeul ăsta */
+function rbDetail(x,k){
+  var t=mtFind(x,k), v=+x.money||0;
+  var cls=t?(resK(t)==="W"?"win":resK(t)==="L"?"loss":"be"):(v>0?"win":v<0?"loss":"be");
+  var h='<div class="rbx"><div class="rbx-h '+cls+'">'+
+    '<b>'+esc(x.sym)+' '+(x.dir==="sell"?"sell":"buy")+' '+(x.lot!=null?x.lot:"")+'</b>'+
+    '<span>'+(t?esc(t.res||"în desfășurare"):"fără trade în foaie")+'</span></div><div class="rbx-b">';
+  function row(a,b2){ if(b2==null||b2===""||b2==="───") return; h+='<div class="rbx-r"><span>'+a+'</span><b>'+esc(String(b2))+'</b></div>'; }
+  if(t){
+    row("Lichiditate",t.liq); row("Setup",t.setup);
+    row("MSS",t.mss?(String(t.mss).charAt(0)+String(t.mss).slice(1).toLowerCase()):"");
+    row("Re-entry",t.re?"da":"nu");
+    row("Ora intrării",t.time); row("Interval",t.interval||interval(t.time,t.date));
+    row("Ziua",ZILE_D[parseISO(t.date).getDay()]); row("Sesiune",t.ses||session(t.time,t.date));
+    row("Știri",t.news); row("Rezultat",t.res);
+    if(t.liqTxt) row("Tip lichiditate",t.liqTxt);
+    if(t.setupTxt) row("Tip setup",t.setupTxt);
+    if(t.com) row("Comentariu",t.com);
+    if(t.row) row("Rând în foaie",t.row);
+  }
+  h+='<div class="rbx-r"><span>Ieșire</span><b>'+(x.time||"—")+' · '+dmyShort(x.day||k)+'</b></div>'+
+     '<div class="rbx-r"><span>Rezultat în bani</span><b style="color:'+(v>0?"var(--win)":v<0?"var(--loss)":"var(--t1)")+'">'+mtMoney(v)+'</b></div>';
+  h+='</div>';
+  if(t&&t.shot) h+='<a class="rbx-shot" href="'+esc(t.shot)+'" target="_blank" rel="noopener">View trade</a>';
+  else if(!t) h+='<p class="rbx-no">Nu găsesc tradeul în foaia LIVE pentru ziua, instrumentul și direcția astea.</p>';
+  return h+'</div>'; }
+function rbRender(){
+  var box=$("rbal"); if(!box) return;
+  if(typeof mtHas!=="function" || !mtHas()){ box.hidden=true; return; }
+  box.hidden=false;
+  var a=mtAcc(), b=mt5.base, bal=mtReal(a), start=b?(+b.bal||0):(+(a&&a.size)||10000);
+  var keys=Object.keys(mt5.days).filter(function(k){ return !b||k>b.day; }).sort();
+  var run=start, pts=[start];
+  keys.forEach(function(k){ run+=(+mt5.days[k].net||0); pts.push(run); });
+  var dif=bal-(b?(+b.bal||0):(+(a&&a.size)||10000));
+  var base0=(+(a&&a.size)||10000), gain=((bal-base0)/base0)*100;
+  var col=gain<0?"#FF5E70":"#2FE39A";
+  var h='<div class="rb-h"><div>'+
+    '<div class="rb-bal">'+mtBal(bal).replace(/,(\d\d)$/,'<small>,$1 $</small>')+'</div>'+
+    '<div class="rb-who">'+(a?esc(a.name):"Sold real")+'</div></div>'+
+    '<div class="rb-chg" style="color:'+(gain<0?"var(--loss)":"var(--win)")+'">'+mtMoney(bal-base0)+
+      '<span>'+(gain<0?"\u2212":"+")+Math.abs(gain).toFixed(2).replace(".",",")+'% din '+mtBal(base0)+' $</span></div></div>';
+  h+=rbSpark(pts,col);
+  Object.keys(mt5.days).sort().reverse().forEach(function(k){
+    var d=mt5.days[k], v=+d.net||0, vechi=b&&k<=b.day, on=!!rbOpen[k];
+    var inst=[]; (d.deals||[]).forEach(function(x){ var i2=instCode(mtInst(x.sym));
+      if(inst.indexOf(i2)<0) inst.push(i2); });
+    h+='<div class="rb-r rb-top'+(on?" on":"")+(vechi?" old":"")+'" data-rbd="'+k+'">'+
+      '<i style="background:'+(v>0?"var(--win)":v<0?"var(--loss)":"var(--flat)")+'"></i>'+
+      '<div class="rb-d"><b>'+dmyShort(k)+'</b><span>'+(d.n||0)+(d.n===1?" tranzacție":" tranzacții")+
+        (inst.length?" · "+inst.join(", "):"")+(vechi?" · nu se adună":"")+'</span></div>'+
+      '<div class="rb-v"><b style="color:'+(v>0?"var(--win)":v<0?"var(--loss)":"var(--t2)")+'">'+mtMoney(v)+'</b>'+
+        (d.comm?'<span>comision '+mtMoney(d.comm)+'</span>':'')+'</div>'+
+      '<span class="rb-cv" aria-hidden="true">'+(on?"▴":"▾")+'</span></div>';
+    if(on) h+=rbDeals(k); });
+  h+='<button type="button" class="rb-add" id="rbAdd">Încarcă poza din MT5</button>';
+  box.innerHTML=h; }
+function dmyShort(iso){ var a=String(iso).split("-");
+  var L=["ian","feb","mar","apr","mai","iun","iul","aug","sep","oct","nov","dec"];
+  return a.length===3?(+a[2]+" "+L[+a[1]-1]):iso; }
+document.addEventListener("click",function(ev){
+  var sh=ev.target.closest&&ev.target.closest("[data-shot]");
+  if(sh){ ev.preventDefault(); window.open(sh.dataset.shot,"_blank","noopener"); return; }
+  var tr=ev.target.closest&&ev.target.closest("[data-rbt]");
+  if(tr){ var id=tr.dataset.rbt; rbOpen[id]=!rbOpen[id]; rbRender(); return; }
+  var r=ev.target.closest&&ev.target.closest("[data-rbd]");
+  if(r){ var k=r.dataset.rbd; rbOpen[k]=!rbOpen[k]; rbRender(); return; }
+  if(ev.target.closest&&ev.target.closest("#rbAdd")){ if($("mtFile")) $("mtFile").click(); } });
+function mtFillAcc(){ var sel=$("mtAcc"); if(!sel) return;
+  var l=accLive(), cur=(mtAcc()||{}).id;
+  sel.innerHTML=l.map(function(a){ return '<option value="'+a.id+'"'+(a.id===cur?' selected':'')+'>'+esc(a.name)+'</option>'; }).join("");
+  sel.onchange=function(){ mt5.acc=sel.value; mtSave(); mtRender(); rbRender(); renderAccts(); }; }
+if($("btnMt")) $("btnMt").onclick=function(){ $("mtFile").click(); };
+if($("mtFile")) $("mtFile").addEventListener("change",function(){
+  var f=this.files&&this.files[0]; this.value="";
+  if(f) mtImport(f); });
+if($("mtList")) $("mtList").addEventListener("click",function(ev){
+  if(ev.target.closest("[data-mtb]")){ mt5.base=null; mtSave(); mtRender(); rbRender(); renderAccts(); mtStat("Șters soldul de pornire"); return; }
+  var b=ev.target.closest("[data-mtd]"); if(!b) return;
+  var k=b.dataset.mtd; delete mt5.days[k]; mtSave(); mtRender(); rbRender(); renderAccts();
+  mtStat("Șters "+dmyISO(k)); });
+mtFillAcc(); mtRender(); rbRender();
+
 function accFind(id){ var l=accAll(), i; for(i=0;i<l.length;i++) if(l[i].id===id) return l[i]; return null; }
 function accCommit(){ saveSettings(); renderAll(); }
 if($("accList")) $("accList").addEventListener("change",function(ev){
