@@ -1328,6 +1328,87 @@ button.wide,.ghost.wide{width:100%}
 #v-setari .accrow{border-radius:var(--r-card);border:1px solid var(--hair);background:var(--surf2);
   padding:var(--s4);margin-top:var(--s3)}
 
+
+/* ziua din calendar: întâi tradeurile, știrile se deschid dacă vrei */
+.daypanel>h3{font-size:var(--fs-card);font-weight:650;letter-spacing:-.02em;margin:0 0 var(--s4)}
+.daypanel #dayTrades{margin-bottom:var(--s4)}
+.daypanel #dayTrades:empty{display:none}
+.newsTgl{display:flex;align-items:center;justify-content:space-between;width:100%;gap:var(--s3);
+  padding:14px var(--s4);border-radius:var(--r-ctl);border:1px solid var(--hair);
+  background:rgba(255,255,255,.04);color:var(--t2);font:inherit;font-size:var(--fs-body);font-weight:600;cursor:pointer}
+.newsTgl i{font-style:normal;font-size:18px;line-height:1;color:var(--t3)}
+.newsTgl.on{color:var(--t1)}
+.newsTgl:active{background:rgba(255,255,255,.08)}
+.newsblk{margin-top:var(--s3);padding-top:var(--s3)}
+.newsblk .nbh{display:none}
+
+
+/* ============ Jurnal: fișe de scor, hartă, felii ============ */
+.sct{padding:var(--s4) 0;border-top:1px solid var(--hair)}
+.sct:first-child{border-top:0;padding-top:0}
+.sct.tot .sct-h b{color:var(--t1)}
+.sct-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3)}
+.sct-h b{font-size:var(--fs-lead);font-weight:650;letter-spacing:-.01em}
+.sct-n{font-size:var(--fs-meta);color:var(--t3)}
+.sct-bar,.cl-bar{display:flex;height:6px;border-radius:99px;overflow:hidden;margin:var(--s3) 0;
+  background:rgba(255,255,255,.06);gap:2px}
+.sct-bar i,.cl-bar i{display:block;border-radius:99px}
+.sct-bar i.w,.cl-bar i.w{background:var(--win)}
+.sct-bar i.l,.cl-bar i.l{background:var(--loss)}
+.sct-bar i.b,.cl-bar i.b{background:rgba(255,255,255,.3)}
+.sct-f{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2)}
+.sct-f>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sct-k{font-size:var(--fs-micro);letter-spacing:.11em;text-transform:uppercase;color:var(--t3);font-weight:600}
+.sct-f b{font-size:14.5px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sct-f b.good{color:var(--win)} .sct-f b.bad{color:var(--loss)} .sct-f b.mid{color:var(--warn)}
+.sct-ci{font-size:10px;color:var(--t3);font-variant-numeric:tabular-nums}
+
+/* harta zi × interval */
+.hm{display:flex;flex-direction:column;gap:5px;margin-top:var(--s4)}
+.hm-r{display:grid;grid-template-columns:38px repeat(4,1fr);gap:5px;align-items:stretch}
+.hm-head .hm-c{font-size:9.5px;letter-spacing:.06em;color:var(--t3);text-align:center;padding:0 0 2px;
+  background:none;border:0}
+.hm-z{display:flex;align-items:center;font-size:11px;color:var(--t3);font-weight:600}
+.hm-cell{border:1px solid var(--hair);border-radius:11px;padding:9px 4px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1px;cursor:pointer;background:rgba(255,255,255,.03);
+  font:inherit;color:var(--t1);transition:transform .12s ease}
+.hm-cell:active{transform:scale(.96)}
+.hm-cell b{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.hm-cell i{font-style:normal;font-size:9.5px;color:var(--t3);font-variant-numeric:tabular-nums}
+.hm-cell.nul{background:rgba(255,255,255,.015);cursor:default}
+.hm-cell.nul i{color:var(--t4);opacity:.5}
+.hm-cell.thin{background:rgba(255,255,255,.05)}
+.hm-cell.b1{background:rgba(255,94,112,.26);border-color:rgba(255,94,112,.38)}
+.hm-cell.b1 b{color:#ff8f9c}
+.hm-cell.b2{background:rgba(255,94,112,.13);border-color:rgba(255,94,112,.22)}
+.hm-cell.n1{background:rgba(255,196,92,.12);border-color:rgba(255,196,92,.22)}
+.hm-cell.g1{background:rgba(47,227,154,.13);border-color:rgba(47,227,154,.22)}
+.hm-cell.g2{background:rgba(47,227,154,.26);border-color:rgba(47,227,154,.4)}
+.hm-cell.g2 b,.hm-cell.g1 b{color:#5fe3a8}
+.hm-leg{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s4);font-size:10.5px;color:var(--t3)}
+.hm-lg{display:inline-flex;align-items:center;gap:5px}
+.hm-lg i{width:11px;height:11px;border-radius:4px;display:block;border:1px solid var(--hair)}
+.hm-lg i.b1{background:rgba(255,94,112,.26)} .hm-lg i.n1{background:rgba(255,196,92,.12)}
+.hm-lg i.g2{background:rgba(47,227,154,.26)} .hm-lg i.thin{background:rgba(255,255,255,.05)}
+
+/* felii: bare */
+.cls{display:flex;flex-direction:column;margin-top:var(--s4)}
+.cl{width:100%;text-align:left;border:0;border-top:1px solid var(--hair);background:none;color:inherit;
+  font:inherit;padding:var(--s3) 0;cursor:pointer}
+.cl:first-child{border-top:0;padding-top:0}
+.cl.thin{opacity:.62}
+.cl-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3)}
+.cl-h b{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.cl-wr{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.cl-wr.good{color:var(--win)} .cl-wr.bad{color:var(--loss)} .cl-wr.mid{color:var(--warn)}
+.cl-f{display:flex;justify-content:space-between;gap:var(--s3);font-size:11px;color:var(--t3);
+  font-variant-numeric:tabular-nums}
+.cl-tot{display:flex;align-items:baseline;justify-content:space-between;margin-top:var(--s4);
+  padding-top:var(--s3);border-top:1px solid var(--hair);font-size:var(--fs-meta);color:var(--t3)}
+.cl-tot b{font-size:14px;color:var(--t1);font-variant-numeric:tabular-nums}
+.empty{padding:var(--s5) 0;text-align:center;color:var(--t3);font-size:var(--fs-meta)}
+.card.eq #jEq svg{width:100%;height:auto;display:block}
+
 </style>
 
 <div class="tpop" id="tpop" hidden>
@@ -1426,21 +1507,24 @@ button.wide,.ghost.wide{width:100%}
         <div class="seg" id="fltRes" role="group" aria-label="Rezultat"></div>
       </div>
     </div>
-    <div class="card"><h2 id="jTitle">Statistică · Live <span class="chip" id="jN">0</span></h2>
-      <div class="tbl-wrap"><table id="jStats"></table></div>
-      <p class="note">WR = W/(W+L) · interval 90% · R/trade = (2W−L)/n · sub 15 tradeuri = orientativ.</p>
-    </div>
-    <div class="card"><h2>Celule <span class="chip" id="cN">–</span></h2>
-      <div class="seg wrapseg" id="cDim" role="group" aria-label="Felia" style="margin-top:9px"></div>
-      <div class="tbl-wrap" style="margin-top:12px"><table id="cTbl"></table></div>
-      <button type="button" class="ghost wide" id="btnBT" style="margin-top:11px">Sincronizează backtestul</button>
-      <p class="note" id="btStat">Backtest nesincronizat.</p>
-      <p class="msg" id="btMsg" hidden></p>
-      <p class="note">Piața o alegi cu filtrul de sus. Zilele cu ★★★ sunt scoase din calcul. WR = W/(W+L) · interval 90% Wilson · R/trade = (2W−L)/n. Sub 15 tradeuri cifra e orientativă și apare cu *. Un filtru ales pe aceleași date e supraestimat.</p>
-    </div>
+    <div class="sec"><span id="jTitle">Tradeuri</span><span class="chip" id="jN">0</span></div>
+    <div class="list" id="jList"></div>
   </div><div class="col">
     <div class="card eq"><h2>Curba R</h2><div id="jEq"></div></div>
-    <div class="list" id="jList"></div>
+
+    <div class="card"><h2>Pe piață</h2>
+      <div id="jStats"></div>
+      <p class="note">WR = câștiguri din tradeurile decise. R/trade = media pe trade. Sub 15 tradeuri cifra e orientativă.</p>
+    </div>
+
+    <div class="card"><h2>Hartă <span class="chip" id="cN">–</span></h2>
+      <div class="seg wrapseg" id="cDim" role="group" aria-label="Felia"></div>
+      <div id="cTbl"></div>
+      <button type="button" class="ghost wide" id="btnBT" style="margin-top:var(--s4)">Sincronizează backtestul</button>
+      <p class="note" id="btStat">Backtest nesincronizat.</p>
+      <p class="msg" id="btMsg" hidden></p>
+      <p class="note">Zilele cu ★★★ sunt scoase din calcul. Culoarea arată rata de câștig, intensitatea arată câte tradeuri sunt în spate. Un filtru ales pe aceleași date e supraestimat.</p>
+    </div>
   </div>
   </section>
 
@@ -1522,8 +1606,10 @@ button.wide,.ghost.wide{width:100%}
   </div><div class="col">
     <div class="card daypanel" id="dayPanel">
       <h3 id="dayTitle">Alege o zi</h3>
+      <div class="list" id="dayTrades"></div>
+      <button type="button" class="newsTgl" id="newsTgl" hidden>
+        <span>Știri economice</span><i aria-hidden="true">+</i></button>
       <div class="newsblk" id="newsBlk" hidden>
-        <div class="nbh">Știri economice</div>
         <div class="row">
           <div class="f"><label for="kNewsT">Ore (ora României)</label><input id="kNewsT" inputmode="numeric" autocomplete="off" placeholder="15:30, 17:00"></div>
           <div class="f"><label for="kNewsN">Care</label><input id="kNewsN" autocomplete="off" placeholder="CPI, NFP…"></div>
@@ -1535,7 +1621,6 @@ button.wide,.ghost.wide{width:100%}
         <div class="econlist" id="econList"></div>
         <p class="note" style="margin-top:9px"><b>FTMO</b> (roșu): ±2 min fără ordine, SL, TP sau modificări. <b>IF</b>: dacă ești în poziție, risc max 0.5% și RR max 1:3. Doar astea două îți dau restricții. Propunerea vine din calendarul Forex Factory — <b>confirmă pe linia violet din indicatorul FTMO News</b>.</p>
       </div>
-      <div class="list" id="dayList"></div>
     </div>
   </div>
   </section>
@@ -1821,7 +1906,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="07.12.2026 21:00";   /* amprenta versiunii */
+var BUILD="07.12.2026 22:30";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -2487,9 +2572,15 @@ function renderCal(){
   pill("R",fmtR(R),rCls(R)); pill("W/L/BE",W+"/"+L+"/"+BE); pill("WR",(W+L)?Math.round(100*W/(W+L))+"%":"–"); pill("zile cu trade",String(days_t));
   if(!sheetLoaded) pill("LIVE","neîncărcat");
 }
+var newsOpen=false;
+(function(){ var b=$("newsTgl"); if(!b) return;
+  b.onclick=function(){ newsOpen=!newsOpen;
+    $("newsBlk").hidden=!newsOpen;
+    b.classList.toggle("on",newsOpen);
+    b.querySelector("i").textContent=newsOpen?"\u2212":"+"; }; })();
 function renderDay(){
   newsPaint();
-  var list=$("dayList"); list.textContent="";
+  var list=$("dayTrades"); if(!list) return; list.textContent="";
   if(!selDay){ $("dayTitle").textContent="Alege o zi din calendar"; return; }
   var d=parseISO(selDay), A=all().filter(function(t){return t.date===selDay;}).sort(function(a,b){return (a.time||"").localeCompare(b.time||"");});
   var r=A.filter(isCore).reduce(function(s,t){return s+(t.res?rOf(t.res):0);},0);
@@ -2579,20 +2670,83 @@ function renderCells(force){
   var nm={live:"Live",bt:"Backtest",totw:"TOTW",gul:"GU Locale"}[cf.src]; if(cf.src==="gul") inst="GBPUSD";
   $("cN").textContent=nm+" · "+inst+" · "+tot.n;
   tb.textContent="";
-  var hr=el("tr"); [DIMS[cf.dim].t,"n","W/L/BE","WR","Int.90","R/tr"].forEach(function(h){ hr.appendChild(el("th",null,h)); }); tb.appendChild(hr);
-  if(!cs.length){ var tr0=el("tr"), td0=el("td",null, cf.src==="live"?"Niciun trade cu rezultat.":"Apasă pe butonul de mai jos ca să încarci datele.");
-    td0.colSpan=6; tr0.appendChild(td0); tb.appendChild(tr0); return; }
-  cs.forEach(function(c){ var tr=el("tr");
-    var wr=(c.wr==null?"–":Math.round(100*c.wr)+"%");
-    var cls=(c.W+c.L)>=10 ? (c.wr<0.34?"bad":(c.wr>=0.52?"good":"")) : "";
-    [c.k, c.n+(c.n&&c.n<15?" *":""), c.W+"/"+c.L+"/"+c.B, wr, (c.ci?c.ci[0]+"–"+c.ci[1]+"%":"–"), (c.n?fmtR(c.R/c.n):"–")]
-      .forEach(function(v,i){ var td=el("td", i===3?cls : (i===5?rCls(c.R):""), v); tr.appendChild(td); });
-    tb.appendChild(tr); });
-  var trT=el("tr");
-  [ "Total", tot.n, tot.W+"/"+tot.L+"/"+tot.B, (tot.wr==null?"–":Math.round(100*tot.wr)+"%"),
-    (tot.ci?tot.ci[0]+"–"+tot.ci[1]+"%":"–"), (tot.n?fmtR(tot.R/tot.n):"–") ]
-   .forEach(function(v,i){ var td=el("td",i===5?rCls(tot.R):"",v); td.style.fontWeight="600"; trT.appendChild(td); });
-  tb.appendChild(trT); }
+  if(!cs.length){ tb.appendChild(el("div","empty", cf.src==="live"?"Niciun trade cu rezultat.":"Apasă pe butonul de mai jos ca să încarci datele.")); return; }
+
+  /* Zi × interval se vede ca hartă: rânduri zilele, coloane ferestrele */
+  if(cf.dim==="ziiv"){
+    var map={}; cs.forEach(function(c){ map[c.k]=c; });
+    var zile=["Luni","Marți","Miercuri","Joi","Vineri"];
+    var g=el("div","hm");
+    var h0=el("div","hm-r hm-head");
+    h0.appendChild(el("span","hm-z",""));
+    INTERV.forEach(function(iv){ h0.appendChild(el("span","hm-c",iv.split(" - ")[0])); });
+    g.appendChild(h0);
+    zile.forEach(function(z){
+      var r=el("div","hm-r");
+      r.appendChild(el("span","hm-z",z.slice(0,3)));
+      INTERV.forEach(function(iv){
+        var c=map[z+" · "+iv];
+        var cell=el("button","hm-c hm-cell"); cell.type="button";
+        if(!c||!c.n){ cell.classList.add("nul"); cell.appendChild(el("i",null,"–")); }
+        else{
+          var dec=c.W+c.L, wr=c.wr;
+          var lvl=(dec>=10)?(wr<.34?"b1":wr<.45?"b2":wr<.52?"n1":wr<.62?"g1":"g2"):"thin";
+          cell.classList.add(lvl);
+          cell.appendChild(el("b",null,wr==null?"–":Math.round(100*wr)+"%"));
+          cell.appendChild(el("i",null,"n"+c.n));
+          cell.title=z+" · "+iv+" · "+c.W+"/"+c.L+"/"+c.B+" · "+(c.n?fmtR(c.R/c.n):"–")+"/trade";
+          cell.onclick=function(){ hmPop(z+" · "+iv,c); }; }
+        r.appendChild(cell); });
+      g.appendChild(r); });
+    tb.appendChild(g);
+    var lg=el("div","hm-leg");
+    [["b1","sub 34%"],["n1","45–52%"],["g2","peste 62%"],["thin","sub 10 tradeuri"]].forEach(function(p2){
+      var it=el("span","hm-lg"); it.appendChild(el("i",p2[0])); it.appendChild(document.createTextNode(p2[1])); lg.appendChild(it); });
+    tb.appendChild(lg);
+    return; }
+
+  /* restul feliilor: bare, de la cea mai bună în jos */
+  var mx=1; cs.forEach(function(c){ if(c.n>mx) mx=c.n; });
+  var box=el("div","cls");
+  cs.forEach(function(c){
+    var dec=c.W+c.L, wr=c.wr, thin=dec<10;
+    var r=el("button","cl"+(thin?" thin":"")); r.type="button";
+    var hd=el("div","cl-h");
+    hd.appendChild(el("b",null,c.k));
+    hd.appendChild(el("span","cl-wr "+(thin?"":(wr<.34?"bad":wr>=.52?"good":"mid")), wr==null?"–":Math.round(100*wr)+"%"));
+    r.appendChild(hd);
+    var bar=el("div","cl-bar");
+    var seg2=function(cl,q){ if(!q) return; var i2=el("i",cl); i2.style.flex=q; bar.appendChild(i2); };
+    seg2("w",c.W); seg2("b",c.B); seg2("l",c.L);
+    r.appendChild(bar);
+    var ft=el("div","cl-f");
+    ft.appendChild(el("span",null,"n "+c.n+(c.n&&c.n<15?" *":"")));
+    ft.appendChild(el("span",null,c.W+"/"+c.L+"/"+c.B));
+    ft.appendChild(el("span",rCls(c.R),c.n?fmtR(c.R/c.n)+"/tr":"–"));
+    r.appendChild(ft);
+    r.onclick=function(){ hmPop(c.k,c); };
+    box.appendChild(r); });
+  tb.appendChild(box);
+  var tt=el("div","cl-tot");
+  tt.appendChild(el("span",null,"Total "+tot.n));
+  tt.appendChild(el("b",null,(tot.wr==null?"–":Math.round(100*tot.wr)+"%")+" · "+(tot.n?fmtR(tot.R/tot.n)+"/tr":"–")));
+  tb.appendChild(tt); }
+/* detaliile unei celule, în aceeași fereastră de jos */
+function hmPop(titlu,c){
+  if(typeof tpopOpen!=="function") return;
+  var dec=c.W+c.L, wr=c.wr;
+  var cls=dec>=10?(wr<.34?"loss":wr>=.52?"win":"be"):"be";
+  var h='<div class="rbx"><div class="rbx-h '+cls+'"><b>'+esc(titlu)+'</b>'+
+    '<span>'+(dec>=10?"eșantion bun":"sub 10 tradeuri")+'</span></div><div class="rbx-b">';
+  function row(a,b){ h+='<div class="rbx-r"><span>'+a+'</span><b>'+b+'</b></div>'; }
+  row("Tradeuri",c.n);
+  row("W / L / BE",c.W+" / "+c.L+" / "+c.B);
+  row("Rată de câștig",wr==null?"–":Math.round(100*wr)+"%");
+  if(c.ci) row("Interval 90%",c.ci[0]+"–"+c.ci[1]+"%");
+  row("R pe trade",c.n?fmtR(c.R/c.n):"–");
+  row("R total",fmtR(c.R));
+  h+='</div></div>';
+  tpopOpen(h); }
 seg($("jSrc"),["live","bt","totw","gul"],function(v){ cf.src=v; jLimit=40; renderJournal(); renderCells(true); },
   ["Live","Backtest","TOTW","GU Locale"],function(){return cf.src;});
 seg($("cDim"),["ziiv","zi","iv","liq","setup","mss","dir"],function(v){ cf.dim=v; renderCells(); },
@@ -2745,14 +2899,33 @@ function renderJournal(){
   var order=["DAX","GBPUSD","În afara sistemului"].filter(function(g){return groups[g];});
   if(order.length>1) { groups["Total"]=F; order.push("Total"); }
   var tb=$("jStats"); tb.textContent="";
-  var hr=el("tr"); ["Piață","n","W/L/BE","WR","Int.90","R/tr","Total"].forEach(function(h){ hr.appendChild(el("th",null,h)); }); tb.appendChild(hr);
-  order.forEach(function(g){ var L=groups[g].filter(function(t){return t.res;}), W=0,Lo=0,B=0;
+  if(!order.length){ tb.appendChild(el("div","empty","Niciun trade pentru filtrele alese.")); }
+  order.forEach(function(g){
+    var L=groups[g].filter(function(t){return t.res;}), W=0,Lo=0,B=0;
     L.forEach(function(t){ if(t.res==="WIN")W++; else if(t.res==="LOSE")Lo++; else B++; });
-    var n=L.length, R=2*W-Lo, ci=wilson(W,W+Lo), tr=el("tr");
-    [g, n+(n&&n<15?" *":""), W+"/"+Lo+"/"+B, (W+Lo)?Math.round(100*W/(W+Lo))+"%":"–", ci?ci[0]+"–"+ci[1]+"%":"–", n?fmtR(R/n):"–", fmtR(R)].forEach(function(v,i){
-      var td=el("td",i===6?rCls(R):"",v); if(g==="Total") td.style.fontWeight="600"; tr.appendChild(td); });
-    tb.appendChild(tr); });
-  if(!order.length){ var tr=el("tr"), td=el("td",null,"Niciun trade pentru filtrele alese."); td.colSpan=7; tr.appendChild(td); tb.appendChild(tr); }
+    var n=L.length, R=2*W-Lo, dec=W+Lo, wr=dec?W/dec:null, ci=wilson(W,dec);
+    var row=el("div","sct"+(g==="Total"?" tot":""));
+    var hd=el("div","sct-h");
+    hd.appendChild(el("b",null,g));
+    hd.appendChild(el("span","sct-n",n+(n&&n<15?" tradeuri *":" tradeuri")));
+    row.appendChild(hd);
+    var bar=el("div","sct-bar");
+    var seg=function(cl,q){ if(!q) return; var i2=el("i",cl); i2.style.flex=q; bar.appendChild(i2); };
+    seg("w",W); seg("b",B); seg("l",Lo);
+    row.appendChild(bar);
+    var ft=el("div","sct-f");
+    var c1=el("div"); c1.appendChild(el("span","sct-k","WR"));
+    c1.appendChild(el("b",wr==null?"":(wr<.34?"bad":wr>=.52?"good":"mid"), wr==null?"–":Math.round(100*wr)+"%"));
+    if(ci) c1.appendChild(el("span","sct-ci",ci[0]+"–"+ci[1]+"%"));
+    ft.appendChild(c1);
+    var c2=el("div"); c2.appendChild(el("span","sct-k","R/trade"));
+    c2.appendChild(el("b",n?rCls(R):"",n?fmtR(R/n):"–")); ft.appendChild(c2);
+    var c3=el("div"); c3.appendChild(el("span","sct-k","Total"));
+    c3.appendChild(el("b",rCls(R),fmtR(R))); ft.appendChild(c3);
+    var c4=el("div"); c4.appendChild(el("span","sct-k","W/L/BE"));
+    c4.appendChild(el("b",null,W+"/"+Lo+"/"+B)); ft.appendChild(c4);
+    row.appendChild(ft);
+    tb.appendChild(row); });
   // equity
   var E=F.filter(function(t){return t.res;}).sort(function(a,b){return (a.date+(a.time||"")).localeCompare(b.date+(b.time||""));});
   var pts=[0]; E.forEach(function(t){ pts.push(pts[pts.length-1]+rOf(t.res)); });
@@ -3857,7 +4030,8 @@ function newsSave(part){ var iso=newsDay(), d=newsOf(iso);
 var newsShown="";
 function newsPaint(){ if(!$("kNewsS")) return;
   var iso=newsDay(), d=newsOf(iso), moved=(iso!==newsShown); newsShown=iso;
-  $("newsBlk").hidden=!selDay;
+  var tg=$("newsTgl"); if(tg) tg.hidden=!selDay;
+  if(!selDay || !newsOpen) $("newsBlk").hidden=true; else $("newsBlk").hidden=false;
   if(moved || document.activeElement!==$("kNewsT")) $("kNewsT").value=d.t.join(", ");
   if(moved || document.activeElement!==$("kNewsN")) $("kNewsN").value=d.n;
   paintSeg($("kNewsS"));
