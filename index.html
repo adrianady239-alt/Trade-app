@@ -1376,7 +1376,7 @@ td:first-child{text-align:left;padding-left:0;color:var(--t2)}
 /* ============================================================
    Compatibilitate: browsere fara color-mix sau fara blur
    ============================================================ */
-@supports not (color-mix(in srgb,#000 50%,transparent)){
+@supports not (background-color:color-mix(in srgb,#000 50%,transparent)){
   .glass,.card,.led-box,.daycard,.month,.hero,.accd,.ovlap,.clocks,.list,.newsTgl,.cev,.seg{
     background-color:rgba(16,20,28,.9)}
   .led-box{background-color:rgba(255,255,255,.04)}
@@ -1445,6 +1445,13 @@ html[data-shape] .badge,html[data-shape] .tag{border-radius:var(--r-pill)}
 html[data-shape="drept"] .chip,html[data-shape="drept"] .hpill,
 html[data-shape="drept"] .led-dir,html[data-shape="drept"] .badge,
 html[data-shape="drept"] .tag{border-radius:3px}
+
+
+/* --- bifa „cu parolă" de lângă Link --- */
+.srv-pw{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-meta);color:var(--t3);
+  cursor:pointer;-webkit-user-select:none;user-select:none}
+.srv-pw input{width:16px;height:16px;min-height:0;margin:0;accent-color:var(--accent)}
+
 
 /* --- navigare --- */
 .nav{backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
@@ -1665,6 +1672,66 @@ input[type=password],input[type=search],input[type=tel],input:not([type]),select
 /* câmpurile pereche nu se mai înghesuie */
 #v-adauga .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s3)}
 
+
+/* ============================================================
+   Ultimul cuvant: un strat de baza sub carduri, ca imaginea de
+   fundal sa se vada fara ca textul sa devina greu de citit.
+   Glisorul de transparenta lucreaza peste acest prag.
+   ============================================================ */
+.glass,.card,.hero,.accd,.daycard,.month,.list,.ovlap,.cev,.newsTgl,.filters{
+  background-image:linear-gradient(rgba(6,9,14,.52),rgba(6,9,14,.52))!important}
+.clocks{background-image:linear-gradient(rgba(6,9,14,.8),rgba(6,9,14,.8))!important}
+.tpop-c{background-image:linear-gradient(rgba(6,9,14,.6),rgba(6,9,14,.6))!important}
+.hero,.accd,.ovlap,.clocks,.filters{
+  background-color:color-mix(in srgb,var(--ink) calc(var(--card-op,100) * 1%),transparent)!important}
+@supports not (background-color:color-mix(in srgb,#000 50%,transparent)){
+  .hero,.accd,.ovlap,.clocks,.filters{background-color:rgba(16,20,28,.9)!important} }
+/* pe tema deschisa stratul e alb, nu negru */
+html[data-theme="lumina"] .glass,html[data-theme="lumina"] .card,
+html[data-theme="lumina"] .hero,html[data-theme="lumina"] .accd,
+html[data-theme="lumina"] .daycard,html[data-theme="lumina"] .month,
+html[data-theme="lumina"] .list,html[data-theme="lumina"] .ovlap,
+html[data-theme="lumina"] .cev,html[data-theme="lumina"] .newsTgl,
+html[data-theme="lumina"] .filters,html[data-theme="lumina"] .tpop-c{
+  background-image:linear-gradient(rgba(255,255,255,.74),rgba(255,255,255,.74))!important}
+html[data-theme="lumina"] .clocks{
+  background-image:linear-gradient(rgba(255,255,255,.88),rgba(255,255,255,.88))!important}
+
+/* --- un comutator simplu, cu text normal --- */
+.swRow{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);
+  margin-top:var(--s3);padding:13px var(--s4);border-radius:var(--r-ctl);
+  border:1px solid var(--hair);background:rgba(255,255,255,.04);cursor:pointer}
+.swRow>span{display:flex;flex-direction:column;gap:2px;min-width:0;
+  font-size:var(--fs-body);font-weight:600;color:var(--t1);text-transform:none;letter-spacing:0}
+.swRow>span i{font-style:normal;font-size:var(--fs-meta);font-weight:400;color:var(--t3);
+  text-transform:none;letter-spacing:0}
+.swRow input[type=checkbox]{flex:0 0 auto;width:22px;height:22px;min-height:0!important;
+  margin:0;padding:0!important;accent-color:var(--accent);border-radius:6px}
+
+/* --- butonul de retrageri din bara de sus --- */
+.tb-wd{position:relative;flex:0 0 auto}
+.tb-wd svg{width:21px;height:21px;display:block;fill:currentColor}
+.tb-wd b{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 4px;
+  border-radius:99px;background:var(--accent);color:#06240f;font-size:10px;font-weight:700;
+  line-height:16px;text-align:center;box-shadow:0 0 0 2px var(--ink)}
+/* --- fereastra cu retrageri --- */
+.wdPop{padding:2px 18px 10px}
+.wd-g{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);
+  margin:var(--s5) 2px var(--s2)}
+.wd-g b{font-size:var(--fs-body);font-weight:650}
+.wd-g span{font-size:var(--fs-meta);color:#7FA7FF;font-variant-numeric:tabular-nums;font-weight:600}
+.wd-box{border:1px solid var(--hair);border-radius:var(--r-ctl);overflow:hidden;
+  background:rgba(255,255,255,.03)}
+.wd-r{display:flex;align-items:center;gap:var(--s3);padding:12px var(--s3);
+  border-top:1px solid var(--hair)}
+.wd-r:first-child{border-top:0}
+.wd-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wd-m b{font-size:var(--fs-body);font-weight:600}
+.wd-m span{font-size:var(--fs-meta);color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wd-v{font-size:var(--fs-body);font-weight:700;color:#7FA7FF;font-variant-numeric:tabular-nums}
+.wd-x{flex:0 0 auto;width:28px;height:28px;min-height:0;padding:0;border:0;border-radius:8px;
+  background:transparent;color:var(--t3);font-size:18px;line-height:1;cursor:pointer}
+.wd-x:active{background:rgba(255,255,255,.08);color:var(--t1)}
 </style>
 
 <div class="tpop" id="tpop" hidden>
@@ -1687,6 +1754,9 @@ input[type=password],input[type=search],input[type=tel],input:not([type]),select
   <div class="topbar">
     <button type="button" class="tb-logo" id="tbLogo" aria-label="Poză de profil"><span id="tbInit">TA</span></button>
     <input type="file" accept="image/*" id="avFile" hidden>
+    <button type="button" class="tb-btn tb-wd" id="btnWd" title="Retrageri" aria-label="Retrageri">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 4h16.8A1.6 1.6 0 0 1 22 5.6v3.9a1.6 1.6 0 0 1-1.6 1.6h-1.5V7.9h.1a.75.75 0 0 0 0-1.5H5a.75.75 0 0 0 0 1.5h.1v3.2H3.6A1.6 1.6 0 0 1 2 9.5V5.6A1.6 1.6 0 0 1 3.6 4Z"/><path d="M6.9 7.9h10.2v9.9a2.2 2.2 0 0 1-2.2 2.2H9.1a2.2 2.2 0 0 1-2.2-2.2V7.9Zm5.1 2.6a.85.85 0 0 0-.85.85v3.08l-1.06-1.06a.85.85 0 1 0-1.2 1.2l2.51 2.51a.85.85 0 0 0 1.2 0l2.51-2.51a.85.85 0 0 0-1.2-1.2l-1.06 1.06v-3.08a.85.85 0 0 0-.85-.85Z"/></svg>
+      <b id="wdDot" hidden></b></button>
     <span class="tb-mid"><span class="tb-t">Trade App</span><span class="tb-s" id="todayDate">—</span></span>
     <button type="button" class="tb-btn" id="btnSync" title="Reîncarcă din Sheets"><i id="topDot"></i><span id="topTxt" hidden></span></button>
   </div>
@@ -1889,7 +1959,9 @@ input[type=password],input[type=search],input[type=tel],input:not([type]),select
       <div class="status">
         <div><i id="mcpDot"></i><span id="mcpTxt">Google Sheets: se verifică…</span></div>
         <div><i id="dbDot"></i><span id="dbTxt">Se încarcă tradeurile…</span></div>
+        <div><i id="swDot"></i><span id="swTxt">Offline: se verifică…</span></div>
       </div>
+      <label class="swRow" for="liteSw"><span>Mod ușor<i>fără blur și fundal animat — pentru telefoane mai vechi</i></span><input type="checkbox" id="liteSw"></label>
       <button type="button" class="ghost wide" id="btnReload" style="margin-top:12px">Încarcă din Sheets</button>
       <p class="note" style="margin-top:11px">Versiunea <b id="buildTxt">—</b> <span id="srcTxt"></span> · <button type="button" class="tiny" id="btnVer">Caută versiune nouă</button></p>
       <p class="msg" id="verMsg" hidden></p>
@@ -2070,7 +2142,16 @@ input[type=password],input[type=search],input[type=tel],input:not([type]),select
   })();
   window.__srvCfg=cfg;
   window.__srvSave=function(url,token){ localStorage.setItem(K,JSON.stringify({url:url,token:token})); };
+  var CITIRI={get:1,calendar:1,ping:1};
   async function call(action,params){
+    try{ return await call1(action,params); }
+    catch(e){
+      var tranzitoriu = e && (e.code==="server_unavailable" || e.code==="timeout");
+      if(!tranzitoriu || !CITIRI[action]) throw e;
+      /* Apps Script pornește greu după inactivitate: mai încercăm o dată */
+      await new Promise(function(r){ setTimeout(r,1500); });
+      return await call1(action,params); } }
+  async function call1(action,params){
     var c=cfg(); if(!c.url) throw {code:"no_server",message:"Setează serverul în Setări."};
     var r;
     var ac=(typeof AbortController!=="undefined")?new AbortController():null;
@@ -2183,7 +2264,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="08.12.2026 15:05";   /* amprenta versiunii */
+var BUILD="08.12.2026 17:30";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -3583,7 +3664,7 @@ function mtParse(txt){
   if(!deals.length && sum.balance!=null && (raport || Math.abs(sum.balance)>=1000))
     return {mod:"sold",bal:sum.balance,day:day,ok:true};
   var any=(sum.balance!=null||sum.profit!=null||deals.length>0);
-  return {mod:"zi",day:day,prof:sum.profit,swap:sum.swap,comm:sum.commission,net:net,deals:deals,ok:any}; }
+  return {mod:"zi",day:day,prof:sum.profit,swap:sum.swap,comm:sum.commission,net:net,deals:deals,bal:sum.balance,ok:any}; }
 function mtStat(msg,busy){ var e=$("mtStat"); if(!e) return;
   e.hidden=!msg; e.textContent=msg||""; e.style.color=busy?"var(--t3)":""; }
 var _tess=null;
@@ -3615,12 +3696,35 @@ function mtImport(file){
       mtStat("Sold de pornire: "+mtBal(p.bal)+" $ la "+dmyISO(mt5.base.day)+". Zilele de după el se adună peste."); return; }
     var day=p.day||todayISO();
     var exista=!!mt5.days[day];
+    var inainte=mtReal(mtAcc());
     mt5.days[day]={prof:p.prof,swap:p.swap,comm:p.comm,net:p.net,n:p.deals.length,
       deals:p.deals,at:Date.now()};
     mtSave(); mtRender(); rbRender(); renderAccts();
-    mtStat((exista?"Actualizat ":"Importat ")+dmyISO(day)+" · "+p.deals.length+" tranzacții · "+mtMoney(p.net));
+    var msg=(exista?"Actualizat ":"Importat ")+dmyISO(day)+" · "+p.deals.length+" tranzacții · "+mtMoney(p.net);
+    var av=mtCheck(p,inainte);
+    if(av) msg+=" — "+av;
+    mtStat(msg);
   }).catch(function(e){
     mtStat("N-am putut citi poza: "+(e&&e.message==="fara internet"?"nu am internet pentru cititorul de text.":"încearcă o captură mai clară.")); }); }
+/* cititorul de text poate greși cifre: verificăm dacă rezultatul e plauzibil */
+function mtCheck(p,soldInainte){
+  var a=mtAcc(), size=(+(a&&a.size)||10000), bug=[];
+  /* 1. soldul scris în poză trebuie să iasă la fel cu ce calculăm noi */
+  if(p.bal!=null){
+    var acum=mtReal(a);
+    if(Math.abs(acum-p.bal)>0.02) bug.push("soldul din poză e "+mtBal(p.bal)+" $, noi ieșim "+mtBal(acum)+" $");
+  }
+  /* 2. o zi care mișcă peste 25% din cont e aproape sigur o cifră citită greșit */
+  if(Math.abs(+p.net||0) > size*0.25) bug.push("ziua mișcă "+mtMoney(p.net)+", prea mult pentru un cont de "+mtBal(size)+" $");
+  /* 3. o singură tranzacție peste 15% din cont, la fel */
+  (p.deals||[]).forEach(function(d){
+    if(Math.abs(+d.money||0) > size*0.15) bug.push("o tranzacție de "+mtMoney(d.money)+" pare citită greșit");
+  });
+  /* 4. data trebuie să fie reală și nu din viitor */
+  var dd=parseISO(p.day||""); 
+  if(p.day && (isNaN(dd) || dd.getTime() > Date.now()+864e5)) bug.push("data "+dmyISO(p.day)+" nu pare bună");
+  if(!bug.length) return "";
+  return "VERIFICĂ: "+bug[0]+". Dacă nu e bine, șterge ziua cu × și refă captura."; }
 function dmyISO(iso){ var a=String(iso).split("-"); return a.length===3?(a[2]+"."+a[1]+"."+a[0]):iso; }
 var MT_INST={ "GER40.CASH":"DAX","GER40":"DAX","DE40":"DAX","DAX":"DAX","DE40.CASH":"DAX",
   "GBPUSD":"GBPUSD","GBPUSD.":"GBPUSD" };
@@ -3666,9 +3770,75 @@ function mtWithdraw(){
   var iso=dateToISO(String(dr).trim())||todayISO();
   var nt=prompt("Nota (optional) \u2014 ex: payout, transfer","");
   if(nt===null) nt="";
-  mt5.wd.push({id:"w"+Date.now(),day:iso,amt:v,note:String(nt||"").trim()});
-  mtSave(); mtRender(); rbRender(); renderAccts();
-  if(typeof mtStat==="function") mtStat("Retragere "+mtBal(v)+" $ pe "+dmyISO(iso)); }
+  var acc=mtAcc(), accId=acc?acc.id:"", accNm=acc?acc.name:"Cont";
+  var L=accAll();
+  if(L.length>1){
+    var lista=L.map(function(x,i){ return (i+1)+". "+x.name; }).join("\n");
+    var pick=prompt("De la ce cont ai retras?\n"+lista+"\n\nScrie numărul:", String(Math.max(1,L.indexOf(acc)+1)));
+    if(pick===null) return;
+    var k=parseInt(pick,10);
+    if(k>=1 && k<=L.length){ accId=L[k-1].id; accNm=L[k-1].name; } }
+  mt5.wd.push({id:"w"+Date.now(),day:iso,amt:v,note:String(nt||"").trim(),acc:accId,accNm:accNm});
+  mtSave(); mtRender(); rbRender(); renderAccts(); wdDot();
+  if(typeof wdOpen==="function" && !$("tpop").hidden) wdOpen();
+  if(typeof mtStat==="function") mtStat("Retragere "+mtBal(v)+" $ de la "+accNm+" pe "+dmyISO(iso)); }
+
+/* ---- istoricul retragerilor, pe fiecare cont ---- */
+function wdName(x){
+  if(x.accNm) return x.accNm;
+  var a=null; accAll().forEach(function(y){ if(y.id===x.acc) a=y; });
+  return a?a.name:"Cont nespecificat"; }
+function wdDot(){ var b=$("wdDot"); if(!b) return;
+  var n=(mt5.wd||[]).length; b.hidden=!n; b.textContent=n>9?"9+":String(n); }
+function wdOpen(){
+  var L=(mt5.wd||[]).slice().sort(function(a,b){ return String(b.day).localeCompare(String(a.day)); });
+  var tot=0; L.forEach(function(x){ tot+=(+x.amt||0); });
+  var w=el("div","wdPop");
+  var hd=el("div","mo-h");
+  hd.appendChild(el("div","mo-t","Retrageri"));
+  hd.appendChild(el("div","mo-r","\u2212"+mtBal(tot)+" $"));
+  w.appendChild(hd);
+  var sb=el("div","mo-s");
+  sb.appendChild(el("span",null,L.length+(L.length===1?" retragere":" retrageri")));
+  if(mt5.base) sb.appendChild(el("span",null,"din "+dmyShort(mt5.base.day)));
+  w.appendChild(sb);
+  if(!L.length){
+    w.appendChild(el("div","empty","N-ai nicio retragere. Apasă pe buton ca să adaugi una."));
+  } else {
+    /* grupate pe cont */
+    var g={}, ord=[];
+    L.forEach(function(x){ var k=wdName(x); if(!g[k]){ g[k]=[]; ord.push(k); } g[k].push(x); });
+    ord.sort(function(a,b){ var sa=0,sb2=0; g[a].forEach(function(x){sa+=+x.amt||0;}); g[b].forEach(function(x){sb2+=+x.amt||0;}); return sb2-sa; });
+    ord.forEach(function(k){
+      var sum=0; g[k].forEach(function(x){ sum+=+x.amt||0; });
+      var h2=el("div","wd-g");
+      h2.appendChild(el("b",null,k));
+      h2.appendChild(el("span",null,"\u2212"+mtBal(sum)+" $"));
+      w.appendChild(h2);
+      var box=el("div","wd-box");
+      g[k].forEach(function(x){
+        var r=el("div","wd-r");
+        var m=el("div","wd-m");
+        m.appendChild(el("b",null,dmyShort(x.day)));
+        m.appendChild(el("span",null,x.note||"retragere cash"));
+        r.appendChild(m);
+        r.appendChild(el("div","wd-v","\u2212"+mtBal(+x.amt||0)+" $"));
+        var del=el("button","wd-x","\u00d7"); del.type="button"; del.setAttribute("aria-label","Șterge retragerea");
+        del.onclick=function(){
+          if(!confirm("Ștergi retragerea de "+mtBal(+x.amt||0)+" $ din "+dmyShort(x.day)+"?")) return;
+          mt5.wd=(mt5.wd||[]).filter(function(y){ return y.id!==x.id; });
+          mtSave(); mtRender(); rbRender(); renderAccts(); wdDot(); wdOpen(); };
+        r.appendChild(del);
+        box.appendChild(r); });
+      w.appendChild(box); });
+  }
+  var add=el("button","rb-add","Adaugă o retragere"); add.type="button";
+  add.style.marginTop="16px";
+  add.onclick=function(){ mtWithdraw(); };
+  w.appendChild(add);
+  tpopOpen(w); }
+if($("btnWd")) $("btnWd").onclick=function(){ wdOpen(); };
+wdDot();
 function mtReal(a){ var b=mt5.base;
   return (b?(+b.bal||0):(+(a&&a.size)||10000))+mtNet(); }
 function mtHas(){ return !!(mt5.base || Object.keys(mt5.days).length); }
@@ -3980,7 +4150,7 @@ $("btnDirect").onclick=async function(){ var t=readForm(), b=$("btnDirect");
     var row=7+last+1;
     await mcp.callTool(SERVER,"update_values",{spreadsheetId:SHEET,range:rowRange(tab,row),values:[toRow(data)]},{cache:false});
     data.synced=true; data.row=row;
-    if(window.__pendShot){ shotPut(shotKey(data),window.__pendShot); window.__pendShot=null; }
+    if(window.__pendShot){ if(!shotPut(shotKey(data),window.__pendShot)) shotFull(); window.__pendShot=null; }
     if(editing){ store.update(editing,data); } else store.add(data);
     fmsg("Adăugat în „"+tab+"” pe rândul "+row+".","ok");
     if(data.dest==="GUL" && data.res){ gulRows=(gulRows||[]).concat([btSlim(data)]); btSave(); btStatus(); renderCells(true); }
@@ -3996,7 +4166,7 @@ $("btnDirect").onclick=async function(){ var t=readForm(), b=$("btnDirect");
         var gol=!got.some(function(v){ return String(v==null?"":v).trim(); });
         if(complet){
           data.synced=true; data.row=row;
-          if(window.__pendShot){ shotPut(shotKey(data),window.__pendShot); window.__pendShot=null; }
+          if(window.__pendShot){ if(!shotPut(shotKey(data),window.__pendShot)) shotFull(); window.__pendShot=null; }
           if(editing){ store.update(editing,data); } else store.add(data);
           fmsg("Adăugat în „"+tab+"” pe rândul "+row+".","ok");
           resetForm(t.dest!=="LIVE"); if(t.dest==="LIVE") loadSheet();
@@ -4016,7 +4186,7 @@ $("form").addEventListener("submit",function(e){ e.preventDefault(); var t=readF
   if(!t.date||!t.time){ update(); (t.date?$("fTime"):$("fDate")).focus(); return; }
   var data={dest:t.dest,inst:t.inst,dir:t.dir,mss:t.mss,res:t.res,date:t.date,time:t.time,liq:t.liq,setup:t.setup,news:t.news,re:t.re,ctx:t.ctx,
     liqTxt:t.liqTxt,setupTxt:t.setupTxt,shot:t.shot,com:t.com};
-  if(window.__pendShot){ shotPut(shotKey(data),window.__pendShot); window.__pendShot=null; }
+  if(window.__pendShot){ if(!shotPut(shotKey(data),window.__pendShot)) shotFull(); window.__pendShot=null; }
   if(editing){ store.update(editing,data); } else { data.synced=false; data.createdAt=Date.now(); store.add(data); }
   resetForm(t.dest!=="LIVE"); $("fTime").focus(); });
 
@@ -4255,6 +4425,10 @@ function shotPut(id,data){ var o=shotsLoad(); o[id]={d:data,t:Date.now()};
 function shotGet(id){ var o=shotsLoad(); return o[id]?o[id].d:null; }
 function shotKey(t){ return (t.inst||"")+"|"+(t.date||"")+"|"+(t.time||""); }
 function shotDrop(id){ var o=shotsLoad(); if(o[id]){ delete o[id]; shotsWrite(o); } }
+/* memoria telefonului s-a umplut: o spunem, nu tăcem */
+function shotFull(){
+  try{ if(typeof toast==="function"){ toast("Memoria e plină — poza nu s-a salvat. Curăță din Setări → Întreținere."); return; } }catch(e){}
+  alert("Memoria telefonului e plină, poza nu s-a salvat.\nSetări → Întreținere → Curăță."); }
 function shrink(file,cb){
   var fr=new FileReader();
   fr.onload=function(){ var img=new Image();
@@ -4762,6 +4936,41 @@ if($("btnPrune")) $("btnPrune").onclick=function(){
   m.textContent="Curățat: "+del.length+" tradeuri și "+orf.length+" poze.";
   mntPaint(); };
 
+/* ---------- offline: service worker ---------- */
+(function(){
+  function spune(txt,cls){ var d=$("swDot"), t=$("swTxt");
+    if(d) d.className=cls||""; if(t) t.textContent=txt; }
+  if(!("serviceWorker" in navigator) || location.protocol==="file:"){
+    spune("Offline: nu merge aici (aplicația trebuie deschisă de pe un site, nu dintr-un fișier).","warn");
+    return; }
+  spune("Offline: se pregătește…");
+  navigator.serviceWorker.register("sw.js").then(function(reg){
+    spune("Offline: gata, pornește și fără internet.","ok");
+    /* versiune nouă pe server → o luăm fără să întrebăm */
+    reg.addEventListener("updatefound",function(){
+      var w=reg.installing; if(!w) return;
+      w.addEventListener("statechange",function(){
+        if(w.state==="installed" && navigator.serviceWorker.controller) w.postMessage("skipWaiting"); }); });
+    setInterval(function(){ reg.update().catch(function(){}); }, 30*60*1000);
+  }).catch(function(e){
+    spune("Offline: nu e pornit — lipsește fișierul sw.js de pe site.","warn"); });
+  var reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(reloaded) return; reloaded=true; });
+})();
+
+/* ---------- mod ușor, pornit de mână ---------- */
+(function(){
+  var K="tradeapp-fx", sw=$("liteSw"); if(!sw) return;
+  function stare(){ return document.documentElement.classList.contains("lite"); }
+  sw.checked=stare();
+  sw.addEventListener("change",function(){
+    document.documentElement.classList.toggle("lite",sw.checked);
+    try{ localStorage.setItem(K,JSON.stringify({mode:sw.checked?"lite":"full",at:Date.now()})); }catch(e){} });
+  /* dacă măsurătoarea automată îl pornește mai târziu, bifa se aliniază */
+  setTimeout(function(){ sw.checked=stare(); },6000);
+})();
+
 /* ---------- copie de siguranță ---------- */
 function bkMsg(t,cls){ var m=$("bkMsg"); if(!m) return; m.hidden=false; m.className="msg"+(cls?" "+cls:""); m.textContent=t; }
 function bkMake(){
@@ -5168,6 +5377,7 @@ var QR=(function(){
     '<p class="msg" id="srvMsg" hidden></p>'+
     '<div class="srv-adv"><button type="button" class="linkbtn" id="srvAdv">Adresa serverului</button>'+
       '<button type="button" class="linkbtn" id="srvLink">Link</button>'+
+      '<label class="srv-pw"><input type="checkbox" id="srvPw" checked><span>cu parolă</span></label>'+
       '<div id="srvAdvBox" hidden><div class="f" style="margin-top:10px"><label for="srvUrl">URL Apps Script (/exec)</label>'+
       '<input id="srvUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div></div></div>'+
     '<div id="srvQrWrap" hidden><button type="button" class="ghost wide" id="srvQr" style="margin-top:12px">Cod QR pentru alt dispozitiv</button>'+
@@ -5199,13 +5409,23 @@ var QR=(function(){
     catch(e){ say(e.code==="bad_token"?"Parolă greșită.":"Nu merge: "+(e.message||e.code),"no"); }
   });
 
+  function cuParola(){ var c2=document.getElementById("srvPw"); return !c2 || c2.checked; }
+  function parLink(cc){ return location.origin+location.pathname+"#s="+
+    window.__b64e(JSON.stringify({u:cc.url,t:cuParola()?(cc.token||""):""})); }
+  /* bifa schimbă și codul QR deja afișat */
+  document.addEventListener("change",function(ev){
+    if(ev.target && ev.target.id==="srvPw"){
+      var box=document.getElementById("srvQrBox"), bt=document.getElementById("srvQr");
+      if(box && !box.hidden && bt){ bt.click(); bt.click(); } } });
+
   /* Link: copiază în clipboard linkul de împerechere, ca să-l trimiți */
   document.getElementById("srvLink").onclick=function(){
     var b2=this, cc=window.__srvCfg();
     if(!cc.url){ say("Întâi conectează dispozitivul ăsta.","no"); return; }
-    var link=location.origin+location.pathname+"#s="+window.__b64e(JSON.stringify({u:cc.url,t:cc.token||""}));
+    var link=parLink(cc);
     function ok(){ b2.textContent="Copiat ✓"; setTimeout(function(){ b2.textContent="Link"; },2000);
-      say("Link copiat. Conține parola — trimite-l doar cui ai încredere.","ok"); }
+      say(cuParola()?"Link copiat. Conține parola — trimite-l doar cui ai încredere."
+                    :"Link copiat, fără parolă. Celălalt dispozitiv o tastează singur.","ok"); }
     function nu(){ window.prompt("Copiază linkul:",link); b2.textContent="Link"; }
     try{ navigator.clipboard.writeText(link).then(ok,nu); }
     catch(e){
@@ -5220,7 +5440,7 @@ var QR=(function(){
     if(!box.hidden){ box.hidden=true; this.textContent="Cod QR pentru alt dispozitiv"; return; }
     var cc=window.__srvCfg();
     if(!cc.url){ say("Întâi conectează dispozitivul ăsta.","no"); return; }
-    var link=location.origin+location.pathname+"#s="+window.__b64e(JSON.stringify({u:cc.url,t:cc.token||""}));
+    var link=parLink(cc);
     var q; try{ q=QR.encode(link); }catch(e){ say("Linkul e prea lung pentru un cod QR.","no"); return; }
     var n=q.size, qz=3, S=n+2*qz, px=6;
     var cv=document.createElement("canvas");
@@ -5231,7 +5451,9 @@ var QR=(function(){
     for(var r=0;r<n;r++) for(var k=0;k<n;k++) if(q.modules[r][k]) g.fillRect((k+qz)*px,(r+qz)*px,px,px);
     box.textContent=""; box.appendChild(cv);
     var p2=document.createElement("p"); p2.className="note";
-    p2.textContent="Deschide camera pe celălalt telefon, ține-o pe cod și apasă pe link. Codul conține parola — nu-l da nimănui.";
+    p2.textContent=cuParola()
+      ? "Deschide camera pe celălalt telefon, ține-o pe cod și apasă pe link. Codul conține parola — nu-l da nimănui."
+      : "Deschide camera pe celălalt telefon, ține-o pe cod și apasă pe link. Parola o tastează acolo, nu e în cod.";
     box.appendChild(p2);
     box.hidden=false; this.textContent="Ascunde codul QR"; };
 
