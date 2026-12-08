@@ -1732,6 +1732,12 @@ html[data-theme="lumina"] .clocks{
 .wd-x{flex:0 0 auto;width:28px;height:28px;min-height:0;padding:0;border:0;border-radius:8px;
   background:transparent;color:var(--t3);font-size:18px;line-height:1;cursor:pointer}
 .wd-x:active{background:rgba(255,255,255,.08);color:var(--t1)}
+
+/* --- retrageri in mai multe monede --- */
+.wd-tot{font-size:22px;font-weight:700;line-height:1.15;text-align:right}
+.wd-tot.alt{font-size:15px;color:var(--t2);margin-top:2px}
+.wd-v.eur{color:#FFC45C}
+.wd-g span{white-space:nowrap}
 </style>
 
 <div class="tpop" id="tpop" hidden>
@@ -2264,7 +2270,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="08.12.2026 17:30";   /* amprenta versiunii */
+var BUILD="08.12.2026 18:05";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -3751,13 +3757,21 @@ function mtFind(d,dayIso){
     if(diff<bd){ bd=diff; best=x; } });
   return best||c[0]; }
 function mtShot(d,dayIso){ var t=mtFind(d,dayIso); return (t&&t.shot)?t.shot:""; }
+/* o retragere scade din soldul MT5 doar daca e de la contul urmarit si in dolari.
+   Retragerile vechi, fara cont scris, raman ale contului urmarit. */
+function wdAlAcestui(x){
+  var a=mtAcc(); if(!a) return false;
+  if((x.cur||"USD")!=="USD") return false;
+  return !x.acc || x.acc===a.id; }
 function mtNet(){ var b=mt5.base, s=0;
   Object.keys(mt5.days).forEach(function(k){ if(!b||k>b.day) s+=(+mt5.days[k].net||0); });
-  (mt5.wd||[]).forEach(function(x){ if(!b||x.day>b.day) s-=(+x.amt||0); });
+  (mt5.wd||[]).forEach(function(x){ if((!b||x.day>b.day) && wdAlAcestui(x)) s-=(+x.amt||0); });
   return s; }
 function mtWdSum(){ var b=mt5.base, s=0;
-  (mt5.wd||[]).forEach(function(x){ if(!b||x.day>b.day) s+=(+x.amt||0); });
+  (mt5.wd||[]).forEach(function(x){ if((!b||x.day>b.day) && wdAlAcestui(x)) s+=(+x.amt||0); });
   return s; }
+var MON={USD:{s:"$",n:"dolari"},EUR:{s:"€",n:"euro"}};
+function wdSim(x){ return (MON[x.cur||"USD"]||MON.USD).s; }
 /* retragere de cash: scade din soldul contului, nu din rezultatul tradeurilor */
 function mtWithdraw(){
   var raw=prompt("Cat ai retras? (in $)","");
@@ -3768,6 +3782,10 @@ function mtWithdraw(){
   var dr=prompt("Data retragerii (zz.ll.aaaa)",def);
   if(dr===null) return;
   var iso=dateToISO(String(dr).trim())||todayISO();
+  var cur="USD";
+  var mc=prompt("În ce monedă? Scrie 1 pentru dolari ($) sau 2 pentru euro (€)","1");
+  if(mc===null) return;
+  if(String(mc).trim()==="2" || /eur|€/i.test(String(mc))) cur="EUR";
   var nt=prompt("Nota (optional) \u2014 ex: payout, transfer","");
   if(nt===null) nt="";
   var acc=mtAcc(), accId=acc?acc.id:"", accNm=acc?acc.name:"Cont";
@@ -3778,10 +3796,11 @@ function mtWithdraw(){
     if(pick===null) return;
     var k=parseInt(pick,10);
     if(k>=1 && k<=L.length){ accId=L[k-1].id; accNm=L[k-1].name; } }
-  mt5.wd.push({id:"w"+Date.now(),day:iso,amt:v,note:String(nt||"").trim(),acc:accId,accNm:accNm});
+  mt5.wd.push({id:"w"+Date.now(),day:iso,amt:v,note:String(nt||"").trim(),acc:accId,accNm:accNm,cur:cur});
   mtSave(); mtRender(); rbRender(); renderAccts(); wdDot();
   if(typeof wdOpen==="function" && !$("tpop").hidden) wdOpen();
-  if(typeof mtStat==="function") mtStat("Retragere "+mtBal(v)+" $ de la "+accNm+" pe "+dmyISO(iso)); }
+  if(typeof mtStat==="function") mtStat("Retragere "+mtBal(v)+" "+MON[cur].s+" de la "+accNm+" pe "+dmyISO(iso)+
+    (cur!=="USD"?" — contul în dolari nu se schimbă.":"")); }
 
 /* ---- istoricul retragerilor, pe fiecare cont ---- */
 function wdName(x){
@@ -3792,11 +3811,16 @@ function wdDot(){ var b=$("wdDot"); if(!b) return;
   var n=(mt5.wd||[]).length; b.hidden=!n; b.textContent=n>9?"9+":String(n); }
 function wdOpen(){
   var L=(mt5.wd||[]).slice().sort(function(a,b){ return String(b.day).localeCompare(String(a.day)); });
-  var tot=0; L.forEach(function(x){ tot+=(+x.amt||0); });
+  var T={}; L.forEach(function(x){ var c=x.cur||"USD"; T[c]=(T[c]||0)+(+x.amt||0); });
   var w=el("div","wdPop");
   var hd=el("div","mo-h");
   hd.appendChild(el("div","mo-t","Retrageri"));
-  hd.appendChild(el("div","mo-r","\u2212"+mtBal(tot)+" $"));
+  var tv=el("div","mo-r");
+  var cs=Object.keys(T);
+  if(!cs.length) tv.textContent="\u2212"+mtBal(0)+" $";
+  else cs.forEach(function(c,i){
+    var ln=el("div","wd-tot"+(i?" alt":""),"\u2212"+mtBal(T[c])+" "+MON[c].s); tv.appendChild(ln); });
+  hd.appendChild(tv);
   w.appendChild(hd);
   var sb=el("div","mo-s");
   sb.appendChild(el("span",null,L.length+(L.length===1?" retragere":" retrageri")));
@@ -3808,12 +3832,13 @@ function wdOpen(){
     /* grupate pe cont */
     var g={}, ord=[];
     L.forEach(function(x){ var k=wdName(x); if(!g[k]){ g[k]=[]; ord.push(k); } g[k].push(x); });
-    ord.sort(function(a,b){ var sa=0,sb2=0; g[a].forEach(function(x){sa+=+x.amt||0;}); g[b].forEach(function(x){sb2+=+x.amt||0;}); return sb2-sa; });
+    ord.sort(function(a,b){ return g[b].length-g[a].length || a.localeCompare(b,"ro"); });
     ord.forEach(function(k){
-      var sum=0; g[k].forEach(function(x){ sum+=+x.amt||0; });
+      var sums={}; g[k].forEach(function(x){ var c=x.cur||"USD"; sums[c]=(sums[c]||0)+(+x.amt||0); });
       var h2=el("div","wd-g");
       h2.appendChild(el("b",null,k));
-      h2.appendChild(el("span",null,"\u2212"+mtBal(sum)+" $"));
+      h2.appendChild(el("span",null,Object.keys(sums).map(function(c){
+        return "\u2212"+mtBal(sums[c])+" "+MON[c].s; }).join("  ")));
       w.appendChild(h2);
       var box=el("div","wd-box");
       g[k].forEach(function(x){
@@ -3822,10 +3847,10 @@ function wdOpen(){
         m.appendChild(el("b",null,dmyShort(x.day)));
         m.appendChild(el("span",null,x.note||"retragere cash"));
         r.appendChild(m);
-        r.appendChild(el("div","wd-v","\u2212"+mtBal(+x.amt||0)+" $"));
+        r.appendChild(el("div","wd-v"+((x.cur||"USD")!=="USD"?" eur":""),"\u2212"+mtBal(+x.amt||0)+" "+wdSim(x)));
         var del=el("button","wd-x","\u00d7"); del.type="button"; del.setAttribute("aria-label","Șterge retragerea");
         del.onclick=function(){
-          if(!confirm("Ștergi retragerea de "+mtBal(+x.amt||0)+" $ din "+dmyShort(x.day)+"?")) return;
+          if(!confirm("Ștergi retragerea de "+mtBal(+x.amt||0)+" "+wdSim(x)+" din "+dmyShort(x.day)+"?")) return;
           mt5.wd=(mt5.wd||[]).filter(function(y){ return y.id!==x.id; });
           mtSave(); mtRender(); rbRender(); renderAccts(); wdDot(); wdOpen(); };
         r.appendChild(del);
@@ -4007,8 +4032,9 @@ function rbRender(){
       h+='<div class="rb-r rb-wd'+(old2?" old":"")+'" data-rbw="'+esc(x.id)+'">'+
         '<i style="background:#7FA7FF"></i>'+
         '<div class="rb-d"><b>'+dmyShort(x.day)+'</b><span>retragere cash'+
-          (x.note?" \u00b7 "+esc(x.note):"")+(old2?" \u00b7 nu se scade":"")+'</span></div>'+
-        '<div class="rb-v"><b style="color:#7FA7FF">\u2212'+mtBal(vw)+' $</b></div>'+
+          (x.note?" \u00b7 "+esc(x.note):"")+
+          (old2?" \u00b7 nu se scade":(wdAlAcestui(x)?"":" \u00b7 alt cont, nu se scade"))+'</span></div>'+
+        '<div class="rb-v"><b style="color:#7FA7FF">\u2212'+mtBal(vw)+' '+(x.cur==="EUR"?"\u20ac":"$")+'</b></div>'+
         '<button type="button" class="rb-wx" data-rbwx="'+esc(x.id)+'" aria-label="\u0218terge retragerea">\u00d7</button></div>';
       return; }
     var k=R.day, d=mt5.days[k], v=+d.net||0, vechi=b&&k<=b.day, on=!!rbOpen[k];
