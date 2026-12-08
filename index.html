@@ -375,7 +375,7 @@ form{display:flex;flex-direction:column;gap:15px}
 .sb-t b{font-size:14px;font-weight:600;color:var(--t2)}
 .sb-x{position:absolute;top:9px;right:9px;width:32px;height:32px;min-height:0;border-radius:50%;padding:0;
   cursor:pointer;display:grid;place-items:center;line-height:1;box-shadow:none;
-  background:rgba(0,6,14,.74);border:1px solid var(--edge);color:var(--t1);font-size:13px;backdrop-filter:blur(8px)}
+  background:rgba(0,6,14,.74);border:1px solid var(--edge);color:var(--t1);font-size:13px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 button.primary.big{min-height:54px;font-size:16px;letter-spacing:-.01em}
 .econlist{display:flex;flex-direction:column;gap:1px;margin-top:10px}
 .econr{display:grid;grid-template-columns:22px 46px minmax(0,1fr) 34px 46px;gap:8px;align-items:center;
@@ -1301,7 +1301,7 @@ td:first-child{text-align:left;padding-left:0;color:var(--t2)}
 .led-box>.led{position:relative;z-index:1}
 .led{border-top-color:rgba(255,255,255,.08)}
 .led:active{background:rgba(255,255,255,.08)}
-@supports not (backdrop-filter:blur(2px)){
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
   .led-box{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.03))} }
 
 
@@ -1330,6 +1330,89 @@ td:first-child{text-align:left;padding-left:0;color:var(--t2)}
   image-rendering:pixelated;background:#fff}
 .srv-adv{margin-top:var(--s3)}
 #srvQrBox .note{text-align:center}
+
+
+/* --- filtrele din Jurnal nu trebuie sa iasa din ecran --- */
+#v-jurnal .filters .row{display:flex;gap:var(--s2);align-items:stretch;min-width:0}
+#v-jurnal .filters .row>*{min-width:0}
+#v-jurnal #fltMonth{flex:1 1 44%}
+#v-jurnal #fltRes{flex:1 1 56%;min-width:0;overflow:hidden}
+#v-jurnal #fltRes button{flex:1 1 0;min-width:0;padding:7px 2px;overflow:hidden;text-overflow:ellipsis}
+
+
+/* --- butoanele segmentate nu impimg ecranul pe telefoane inguste --- */
+.seg{min-width:0;max-width:100%}
+.seg button{min-width:0}
+@media (max-width:374.98px){
+  .seg{flex-wrap:wrap}
+  #sDest button,#sMss button,#sInst button,#sDir button{flex:1 1 46%}
+  .seg button{padding:7px 4px;font-size:13px}
+}
+
+
+/* ============================================================
+   Fereastra ridicata: casuta mai mica, centrata, text incadrat
+   ============================================================ */
+.tpop{padding:0 12px;align-items:flex-end}
+.tpop-c{width:100%;max-width:400px;border-radius:26px;border-bottom:1px solid rgba(255,255,255,.15);
+  margin-bottom:max(12px,env(safe-area-inset-bottom));
+  max-height:84vh;max-height:84dvh;
+  padding-bottom:14px}
+.tpop-grab{border-radius:26px 26px 0 0}
+.tpop-c .rbx-h{padding-left:18px;padding-right:18px}
+.tpop-c .rbx-b{padding-left:18px;padding-right:18px}
+.moPop{padding:2px 18px 10px}
+.mo-h{gap:var(--s2)}
+.mo-t{font-size:18px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mo-r{font-size:22px;flex:0 0 auto}
+.mo-s{font-size:11.5px;row-gap:2px}
+.mo-l{margin:var(--s3) -4px 0}
+.mo-l .led-day{padding:var(--s4) 2px var(--s2)}
+.mo-l .led{padding-right:var(--s2)}
+.mo-l .led-t b{font-size:15px}
+@media (min-width:760px){ .tpop{align-items:center;padding:24px}
+  .tpop-c{margin-bottom:0;border-bottom:1px solid rgba(255,255,255,.15);max-height:80vh;max-height:80dvh} }
+
+/* ============================================================
+   Compatibilitate: browsere fara color-mix sau fara blur
+   ============================================================ */
+@supports not (color-mix(in srgb,#000 50%,transparent)){
+  .glass,.card,.led-box,.daycard,.month,.hero,.accd,.ovlap,.clocks,.list,.newsTgl,.cev,.seg{
+    background-color:rgba(16,20,28,.9)}
+  .led-box{background-color:rgba(255,255,255,.04)}
+  .tpop-c{background:rgba(14,18,26,.97)}
+  .tpop-grab{background:linear-gradient(180deg,rgba(14,18,26,.95),transparent)}
+  #v-jurnal th:first-child,#v-jurnal td:first-child{background:rgba(12,16,24,.96)}
+}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  .tpop-c{background:rgba(14,18,26,.98)}
+  .tpop-bg{background:rgba(4,7,12,.82)}
+  .nav{background:rgba(10,14,20,.97)}
+}
+/* inaltimi stabile cand bara de adresa apare si dispare */
+@supports (height:100dvh){ .ovl,.tpop{height:100dvh} }
+/* marginile ecranelor cu colturi rotunde / crestatura */
+.app{padding-left:max(var(--s3),env(safe-area-inset-left));
+     padding-right:max(var(--s3),env(safe-area-inset-right))}
+/* fara selectie accidentala la apasare lunga pe controale */
+.seg button,.nav a,.led,.rb-r,.tpop-grab,#moCard{-webkit-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent}
+/* imaginile nu depasesc niciodata cadrul */
+img,canvas,svg{max-width:100%}
+
+
+/* --- harta Zi x lichiditate: mai multe coloane, se trage lateral --- */
+.hm-wide{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+  padding-bottom:6px;scrollbar-width:thin}
+.hm-wide .hm-r{grid-template-columns:40px repeat(var(--hmc,6),64px);
+  width:max-content;min-width:100%}
+.hm-wide .hm-z{position:sticky;left:0;z-index:2;padding-right:4px;
+  background:var(--ink);background:color-mix(in srgb,var(--ink) 94%,transparent)}
+.hm-wide .hm-head .hm-c{font-size:10px;letter-spacing:.03em;white-space:nowrap}
+.hm-wide .hm-cell{padding:9px 2px}
+.hm-wide .hm-cell b{font-size:13px}
+.hm-wide::-webkit-scrollbar{height:4px}
+.hm-wide::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:9px}
 
 /* --- navigare --- */
 .nav{backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
@@ -2066,7 +2149,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="08.12.2026 12:30";   /* amprenta versiunii */
+var BUILD="08.12.2026 13:45";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -2908,6 +2991,7 @@ var DIMS={
   zi:{t:"Zi",k:function(t){ var d=parseISO(t.date); return isNaN(d)?"":ZILE_D[d.getDay()]; },ord:["Luni","Marți","Miercuri","Joi","Vineri"]},
   iv:{t:"Interval",k:function(t){ return ivOf(t); },ord:INTERV},
   ziiv:{t:"Zi × interval",k:function(t){ var d=parseISO(t.date); if(isNaN(d)) return ""; return ZILE_D[d.getDay()]+" · "+ivOf(t); },ord:null},
+  ziliq:{t:"Zi × lichiditate",k:function(t){ var d=parseISO(t.date); if(isNaN(d)||!t.liq) return ""; return ZILE_D[d.getDay()]+" · "+t.liq; },ord:null},
   liq:{t:"Lichiditate",k:function(t){ return t.liq||""; },ord:null},
   setup:{t:"Setup",k:function(t){ return t.setup||""; },ord:null},
   mss:{t:"MSS",k:function(t){ return t.mss||""; },ord:null},
@@ -2918,10 +3002,12 @@ function cellsOf(rows,dim){ var D=DIMS[dim]||DIMS.zi, g={};
   var keys=Object.keys(g);
   if(D.ord){ keys.sort(function(a,b){ var i=D.ord.indexOf(a), j=D.ord.indexOf(b);
       return (i<0?99:i)-(j<0?99:j) || a.localeCompare(b,"ro"); }); }
-  else if(dim==="ziiv"){ var oz=DIMS.zi.ord;
+  else if(dim==="ziiv"||dim==="ziliq"){ var oz=DIMS.zi.ord;
     keys.sort(function(a,b){ var az=a.split(" · ")[0], bz=b.split(" · ")[0];
       var i=oz.indexOf(az), j=oz.indexOf(bz); if(i!==j) return (i<0?99:i)-(j<0?99:j);
-      return INTERV.indexOf(a.split(" · ")[1])-INTERV.indexOf(b.split(" · ")[1]); }); }
+      var ca=a.split(" · ")[1], cb=b.split(" · ")[1];
+      if(dim==="ziiv") return INTERV.indexOf(ca)-INTERV.indexOf(cb);
+      return String(ca).localeCompare(String(cb),"ro"); }); }
   else keys.sort(function(a,b){ return stat(g[b]).n-stat(g[a]).n || a.localeCompare(b,"ro"); });
   return keys.map(function(k){ var st=stat(g[k]); st.k=k; return st; }); }
 var _cellKey="";
@@ -2941,18 +3027,26 @@ function renderCells(force){
   if(!cs.length){ tb.appendChild(el("div","empty", cf.src==="live"?"Niciun trade cu rezultat.":"Apasă pe butonul de mai jos ca să încarci datele.")); return; }
 
   /* Zi × interval se vede ca hartă: rânduri zilele, coloane ferestrele */
-  if(cf.dim==="ziiv"){
+  if(cf.dim==="ziiv"||cf.dim==="ziliq"){
     var map={}; cs.forEach(function(c){ map[c.k]=c; });
     var zile=["Luni","Marți","Miercuri","Joi","Vineri"];
-    var g=el("div","hm");
+    var cols, lab;
+    if(cf.dim==="ziiv"){ cols=INTERV; lab=function(x){ return x.split(" - ")[0]; }; }
+    else{
+      var cn={}; cs.forEach(function(c){ var q=c.k.split(" · ")[1]; if(q) cn[q]=(cn[q]||0)+c.n; });
+      cols=Object.keys(cn).sort(function(a,b){ return cn[b]-cn[a] || a.localeCompare(b,"ro"); }).slice(0,8);
+      cols.sort(function(a,b){ return a.localeCompare(b,"ro"); });
+      lab=function(x){ return x.replace(/^LIQ\s+/i,"").replace(/MAJORA/i,"MAJ").replace(/LOCALA/i,"LOC").replace(/MINORA/i,"MIN"); }; }
+    var g=el("div","hm"+(cf.dim==="ziliq"?" hm-wide":""));
+    if(cf.dim==="ziliq") g.style.setProperty("--hmc",cols.length);
     var h0=el("div","hm-r hm-head");
     h0.appendChild(el("span","hm-z",""));
-    INTERV.forEach(function(iv){ h0.appendChild(el("span","hm-c",iv.split(" - ")[0])); });
+    cols.forEach(function(iv){ h0.appendChild(el("span","hm-c",lab(iv))); });
     g.appendChild(h0);
     zile.forEach(function(z){
       var r=el("div","hm-r");
       r.appendChild(el("span","hm-z",z.slice(0,3)));
-      INTERV.forEach(function(iv){
+      cols.forEach(function(iv){
         var c=map[z+" · "+iv];
         var cell=el("button","hm-c hm-cell"); cell.type="button";
         if(!c||!c.n){ cell.classList.add("nul"); cell.appendChild(el("i",null,"–")); }
@@ -3017,8 +3111,8 @@ function hmPop(titlu,c){
   tpopOpen(h); }
 seg($("jSrc"),["live","bt","totw","gul"],function(v){ cf.src=v; jLimit=40; renderJournal(); renderCells(true); },
   ["Live","Backtest","TOTW","GU Locale"],function(){return cf.src;});
-seg($("cDim"),["ziiv","zi","iv","liq","setup","mss","dir"],function(v){ cf.dim=v; renderCells(); },
-    ["Zi × interval","Zi","Interval","Lichiditate","Setup","MSS","Direcție"],function(){return cf.dim;});
+seg($("cDim"),["ziiv","ziliq","zi","iv","liq","setup","mss","dir"],function(v){ cf.dim=v; renderCells(); },
+    ["Zi × interval","Zi × lichiditate","Zi","Interval","Lichiditate","Setup","MSS","Direcție"],function(){return cf.dim;});
 /* ---------- ceasuri de sesiune ---------- */
 var TZRO="Europe/Bucharest";
 var SESIUNI=[
