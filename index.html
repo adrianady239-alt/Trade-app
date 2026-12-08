@@ -1414,6 +1414,14 @@ img,canvas,svg{max-width:100%}
 .hm-wide::-webkit-scrollbar{height:4px}
 .hm-wide::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:9px}
 
+
+/* --- Adresa serverului + Link, unul langa altul --- */
+.srv-adv{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.srv-adv>#srvAdvBox{flex:1 0 100%}
+/* punctele parolei au nevoie de fontul sistemului, altfel ies patratele goale */
+input[type=password]{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  letter-spacing:.08em}
+
 /* --- navigare --- */
 .nav{backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
 
@@ -2149,7 +2157,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="08.12.2026 13:45";   /* amprenta versiunii */
+var BUILD="08.12.2026 14:15";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -2750,12 +2758,11 @@ function renderHome(){
   $("todayDate").textContent=ZILE_D[dow]+", "+d.getDate()+" "+LUNI_D[d.getMonth()].toLowerCase();
   var t1,t2,off=false;
   if(dow===0||dow===6){ t1="Weekend"; t2="Piețele sunt închise."; off=true; }
-  else { t1=(n?n+(n===1?" trade azi":" tradeuri azi"):"Niciun trade azi");
-         t2="Confirmă știrile pe linia violet din indicatorul FTMO News."; }
+  else { t1=(n?n+(n===1?" trade azi":" tradeuri azi"):"Niciun trade azi"); t2=""; }
   if(typeof calHot==="function"){ var ce=calHot(tdy);
     if(ce.length){ t1=ce[0].ev; t2=(ce[0].time?ce[0].time+" ora României · ":"")+"zi fără tranzacționare"+
       (ce.length>1?" · și "+ce.slice(1).map(function(e){return e.ev;}).join(", "):""); off=true; } }
-  $("todayT1").textContent=t1; $("todayT2").textContent=t2;
+  $("todayT1").textContent=t1; $("todayT2").textContent=t2; $("todayT2").hidden=!t2;
   var s=$("slots"); s.textContent=""; s.className="caps"+(off?" off":"");
   for(var i=0;i<2;i++){ var t=T[i]; s.appendChild(el("i",t?resKey(t.res):"")); }
   s.setAttribute("aria-label", n+" din 2 tradeuri azi");
@@ -5097,6 +5104,7 @@ var QR=(function(){
     '</form>'+
     '<p class="msg" id="srvMsg" hidden></p>'+
     '<div class="srv-adv"><button type="button" class="linkbtn" id="srvAdv">Adresa serverului</button>'+
+      '<button type="button" class="linkbtn" id="srvLink">Link</button>'+
       '<div id="srvAdvBox" hidden><div class="f" style="margin-top:10px"><label for="srvUrl">URL Apps Script (/exec)</label>'+
       '<input id="srvUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div></div></div>'+
     '<div id="srvQrWrap" hidden><button type="button" class="ghost wide" id="srvQr" style="margin-top:12px">Cod QR pentru alt dispozitiv</button>'+
@@ -5127,6 +5135,21 @@ var QR=(function(){
     try{ await window.__srvCall("ping"); say("Conectat. Reîncarc aplicația…","ok"); setTimeout(function(){ location.reload(); },800); }
     catch(e){ say(e.code==="bad_token"?"Parolă greșită.":"Nu merge: "+(e.message||e.code),"no"); }
   });
+
+  /* Link: copiază în clipboard linkul de împerechere, ca să-l trimiți */
+  document.getElementById("srvLink").onclick=function(){
+    var b2=this, cc=window.__srvCfg();
+    if(!cc.url){ say("Întâi conectează dispozitivul ăsta.","no"); return; }
+    var link=location.origin+location.pathname+"#s="+window.__b64e(JSON.stringify({u:cc.url,t:cc.token||""}));
+    function ok(){ b2.textContent="Copiat ✓"; setTimeout(function(){ b2.textContent="Link"; },2000);
+      say("Link copiat. Conține parola — trimite-l doar cui ai încredere.","ok"); }
+    function nu(){ window.prompt("Copiază linkul:",link); b2.textContent="Link"; }
+    try{ navigator.clipboard.writeText(link).then(ok,nu); }
+    catch(e){
+      try{ var ta=document.createElement("textarea"); ta.value=link;
+        ta.style.cssText="position:fixed;opacity:0"; document.body.appendChild(ta);
+        ta.select(); document.execCommand("copy"); document.body.removeChild(ta); ok(); }
+      catch(e2){ nu(); } } };
 
   /* codul QR: linkul de împerechere, citit cu camera telefonului */
   document.getElementById("srvQr").onclick=function(){
