@@ -1738,6 +1738,26 @@ html[data-theme="lumina"] .clocks{
 .wd-tot.alt{font-size:15px;color:var(--t2);margin-top:2px}
 .wd-v.eur{color:#FFC45C}
 .wd-g span{white-space:nowrap}
+
+/* --- conectare discretă, ca pe rețelele sociale --- */
+.lg{display:flex;flex-direction:column;gap:8px;margin-top:var(--s3)}
+.lg input{width:100%;box-sizing:border-box;
+  min-height:44px!important;padding:11px 14px!important;
+  font-size:16px!important;font-weight:500;line-height:1.3;
+  border:1px solid var(--hair)!important;border-radius:11px!important;
+  background:rgba(255,255,255,.045)!important;color:var(--t1)!important}
+.lg input::placeholder{color:var(--t3);font-weight:400}
+.lg input:focus{outline:none;border-color:var(--gl2)!important;background:rgba(255,255,255,.07)!important}
+.lg button{width:100%;min-height:44px;margin-top:4px;padding:11px 14px;
+  font:inherit;font-size:15px;font-weight:650;letter-spacing:-.01em;cursor:pointer;
+  border:0;border-radius:11px;background:var(--accent);color:#04120b;box-shadow:none}
+.lg button:active{filter:brightness(.93)}
+html[data-shape="drept"] .lg input,html[data-shape="drept"] .lg button{border-radius:0!important}
+html[data-shape="bland"] .lg input,html[data-shape="bland"] .lg button{border-radius:16px!important}
+
+.srv-pw,.srv-pw span{text-transform:none!important;letter-spacing:0!important;
+  font-size:var(--fs-meta)!important;font-weight:500}
+.srv-adv .linkbtn{font-size:var(--fs-meta)}
 </style>
 
 <div class="tpop" id="tpop" hidden>
@@ -2270,7 +2290,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="08.12.2026 18:05";   /* amprenta versiunii */
+var BUILD="08.12.2026 19:05";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -2490,7 +2510,13 @@ applyBg(curBg());
 (function(){
   var K="tradeapp-fx", W=7*864e5;
   var v=null; try{ v=JSON.parse(localStorage.getItem(K)||"null"); }catch(e){}
-  if(v && v.mode && (Date.now()-v.at)<W){
+  /* prima deschidere: pornim în mod ușor. Merge peste tot, și pe telefoane vechi. */
+  if(!v){ document.documentElement.classList.add("lite");
+    try{ localStorage.setItem(K,JSON.stringify({mode:"lite",at:Date.now(),user:true})); }catch(e){}
+    return; }
+  /* dacă ai ales tu, alegerea rămâne — măsurătoarea automată n-o mai schimbă */
+  if(v.user){ if(v.mode==="lite") document.documentElement.classList.add("lite"); return; }
+  if(v.mode && (Date.now()-v.at)<W){
     if(v.mode==="lite") document.documentElement.classList.add("lite");
     return; }
   var ts=[], t0=0, busy=false, armed=false;
@@ -4898,7 +4924,7 @@ if($("btnVer")) $("btnVer").onclick=function(){ checkVersion(true); };
 setTimeout(function(){ checkVersion(false); },4000);
 /* de unde e deschisă aplicația — ca să se vadă dacă rulează de pe site sau dintr-un fișier descărcat */
 (function(){ var e=$("srcTxt"); if(!e) return;
-  e.textContent=(location.protocol==="file:")?"· fișier local pe calculator":("· de pe "+location.hostname);
+  e.textContent=(location.protocol==="file:")?"· fișier local pe calculator":"";
   if(location.protocol==="file:") e.style.color="var(--warn)"; })();
 setTimeout(function(){ if(!mcp) return;
   if(!btCount() || (Date.now()-btAt)>2*3600*1000) loadBT(true); },2500);
@@ -4992,7 +5018,7 @@ if($("btnPrune")) $("btnPrune").onclick=function(){
   sw.checked=stare();
   sw.addEventListener("change",function(){
     document.documentElement.classList.toggle("lite",sw.checked);
-    try{ localStorage.setItem(K,JSON.stringify({mode:sw.checked?"lite":"full",at:Date.now()})); }catch(e){} });
+    try{ localStorage.setItem(K,JSON.stringify({mode:sw.checked?"lite":"full",at:Date.now(),user:true})); }catch(e){} });
   /* dacă măsurătoarea automată îl pornește mai târziu, bifa se aliniază */
   setTimeout(function(){ sw.checked=stare(); },6000);
 })();
@@ -5393,12 +5419,10 @@ var QR=(function(){
 
   var card=document.createElement("div"); card.className="card";
   card.innerHTML='<h2>Conectare</h2>'+
-    '<form id="srvForm" autocomplete="on">'+
-    '<div class="f"><label for="srvUser">Nume utilizator</label>'+
-      '<input id="srvUser" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="adrian"></div>'+
-    '<div class="f" style="margin-top:10px"><label for="srvTok">Parolă</label>'+
-      '<input id="srvTok" name="password" type="password" autocomplete="current-password"></div>'+
-    '<button type="submit" class="primary wide" id="srvSave" style="margin-top:14px">Conectează-te</button>'+
+    '<form id="srvForm" class="lg" autocomplete="on">'+
+    '<input id="srvUser" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Nume utilizator" aria-label="Nume utilizator">'+
+    '<input id="srvTok" name="password" type="password" autocomplete="current-password" placeholder="Parolă" aria-label="Parolă">'+
+    '<button type="submit" id="srvSave">Conectează-te</button>'+
     '</form>'+
     '<p class="msg" id="srvMsg" hidden></p>'+
     '<div class="srv-adv"><button type="button" class="linkbtn" id="srvAdv">Adresa serverului</button>'+
