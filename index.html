@@ -2323,7 +2323,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="09.12.2026 12:30";   /* amprenta versiunii */
+var BUILD="09.12.2026 14:05";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -3389,8 +3389,11 @@ function hfSave(){ try{ localStorage.setItem(HFK,JSON.stringify(hf)); }catch(e){
 
 /* ---------- copia locală a backtestului (sincronizată cu Sheets) ---------- */
 var BTK="tradeapp-bt", btAt=0;
-function btSlim(r){ return {inst:r.inst,instRaw:r.instRaw,date:r.date,time:r.time,interval:r.interval,
-  res:r.res,dir:r.dir,liq:r.liq,setup:r.setup,mss:r.mss,re:!!r.re,ses:r.ses,news:r.news}; }
+function btSlim(r){ var o={inst:r.inst,instRaw:r.instRaw,date:r.date,time:r.time,interval:r.interval,
+  res:r.res,dir:r.dir,liq:r.liq,setup:r.setup,mss:r.mss,re:!!r.re,ses:r.ses,news:r.news};
+  /* linkul pozei trebuie păstrat, altfel „Vezi trade" dispare după reîncărcare */
+  if(r.shot && /^https?:\/\//.test(r.shot)) o.shot=r.shot;
+  return o; }
 function btSave(){
   try{ localStorage.setItem(BTK,JSON.stringify({v:1,at:btAt,
     dax:(btRows.DAX||[]).map(btSlim), gu:(btRows.GBPUSD||[]).map(btSlim), totw:(totwRows||[]).map(btSlim), gul:(gulRows||[]).map(btSlim)})); }
