@@ -1761,6 +1761,36 @@ html[data-shape="bland"] .lg input,html[data-shape="bland"] .lg button{border-ra
   box-shadow:0 0 0 2000px rgba(0,0,0,.28)}
 .scTxt{margin:0;max-width:320px;text-align:center;font-size:14px;line-height:1.45;color:var(--t2)}
 .scOv .ghost{width:auto;min-width:150px}
+
+/* --- Jurnal: analiza în stânga, tradeurile în dreapta (doar pe ecran lat) --- */
+@media (min-width:1000px){
+  #v-jurnal>.col:first-child{order:2}
+  #v-jurnal>.col.jAn{order:1}
+}
+.an-cap{display:none}
+@media (min-width:1000px){
+  .an-cap{display:block;margin:2px 2px -4px;font-size:11px;font-weight:700;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--t3)}
+  .jAn>.card{border-left:2px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+}
+.an-go{float:right;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--t3);
+  padding:3px 9px;border:1px solid var(--hair);border-radius:99px}
+#eqCard{cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .12s ease,border-color .12s ease}
+#eqCard:active{transform:scale(.995)}
+#eqCard:active .an-go,#eqCard:hover .an-go{color:var(--t1);border-color:var(--gl2)}
+
+/* --- statistica din spatele curbei --- */
+.eqPop{padding:2px 18px 10px}
+.eq-g{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:var(--s4)}
+.eq-c{display:flex;flex-direction:column;gap:2px;padding:11px 12px;border-radius:var(--r-ctl);
+  border:1px solid var(--hair);background:rgba(255,255,255,.035)}
+.eq-e{font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--t3)}
+.eq-v{font-size:19px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--t1)}
+.eq-c.up .eq-v{color:var(--win)} .eq-c.dn .eq-v{color:var(--loss)}
+.eq-s{font-size:10.5px;color:var(--t3);line-height:1.35}
+.eqPop .note{margin-top:var(--s3);font-size:11.5px}
+@media (min-width:520px){ .eq-g{grid-template-columns:1fr 1fr 1fr} }
 </style>
 
 <div class="tpop" id="tpop" hidden>
@@ -1864,8 +1894,10 @@ html[data-shape="bland"] .lg input,html[data-shape="bland"] .lg button{border-ra
     </div>
     <div class="sec"><span id="jTitle">Tradeuri</span><span class="chip" id="jN">0</span></div>
     <div class="list" id="jList"></div>
-  </div><div class="col">
-    <div class="card eq"><h2>Curba R</h2><div id="jEq"></div></div>
+  </div><div class="col jAn">
+    <div class="an-cap">Analiză</div>
+    <div class="card eq" id="eqCard" role="button" tabindex="0" aria-label="Toate tradeurile și statistica din spatele curbei">
+      <h2>Curba R <span class="an-go">vezi tot</span></h2><div id="jEq"></div></div>
 
     <div class="card"><h2>Pe piață</h2>
       <div id="jStats"></div>
@@ -2291,7 +2323,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="09.12.2026 11:25";   /* amprenta versiunii */
+var BUILD="09.12.2026 12:30";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -3452,6 +3484,73 @@ function openMonth(mo){
   else ledgerInto(box,A,0);
   tpopOpen(w); }
 
+/* Tot ce stă în spatele curbei: cifrele și tradeurile care le-au făcut. */
+function eqOpen(){
+  var F=filtered();
+  var D=F.filter(function(t){ return t.res; });
+  var W=0,L=0,B=0; D.forEach(function(t){ var k=resKey(t.res); if(k==="W")W++; else if(k==="L")L++; else B++; });
+  var n=D.length, dec=W+L, R=2*W-L, wr=dec?W/dec:null, ci=wilson(W,dec);
+  var rt=n?R/n:0;
+  /* curba, în ordine cronologică */
+  var asc=D.slice().sort(function(a,b){ return (a.date+(a.time||"")).localeCompare(b.date+(b.time||"")); });
+  var run=0, vf=0, dd=0, serW=0, serL=0, maxW=0, maxL=0;
+  asc.forEach(function(t){
+    var r=rOf(t.res); run+=r;
+    if(run>vf) vf=run;
+    if(vf-run>dd) dd=vf-run;
+    var k=resKey(t.res);
+    if(k==="W"){ serW++; serL=0; if(serW>maxW) maxW=serW; }
+    else if(k==="L"){ serL++; serW=0; if(serL>maxL) maxL=serL; }
+    else { serW=0; serL=0; } });
+  /* zilele */
+  var zi={}; D.forEach(function(t){ zi[t.date]=(zi[t.date]||0)+rOf(t.res); });
+  var zk=Object.keys(zi), best=null, worst=null;
+  zk.forEach(function(k){ if(best===null||zi[k]>zi[best]) best=k; if(worst===null||zi[k]<zi[worst]) worst=k; });
+  var pozitive=0; zk.forEach(function(k){ if(zi[k]>0) pozitive++; });
+
+  var w=el("div","eqPop");
+  var hd=el("div","mo-h");
+  hd.appendChild(el("div","mo-t","Curba R · "+srcName()));
+  hd.appendChild(el("div","mo-r "+(R>0?"up":R<0?"dn":"fl"),(R>0?"+":R<0?"\u2212":"")+Math.abs(R).toFixed(R%1?1:0)+"R"));
+  w.appendChild(hd);
+  var sb=el("div","mo-s");
+  sb.appendChild(el("span",null,F.length+(F.length===1?" trade":" tradeuri")));
+  if(F.length!==n) sb.appendChild(el("span",null,n+" cu rezultat"));
+  sb.appendChild(el("span",null,W+"W \u00b7 "+L+"L \u00b7 "+B+"BE"));
+  w.appendChild(sb);
+
+  function fisa(et,val,sub,cls){
+    var c=el("div","eq-c"+(cls?" "+cls:""));
+    c.appendChild(el("span","eq-e",et));
+    c.appendChild(el("b","eq-v",val));
+    if(sub) c.appendChild(el("span","eq-s",sub));
+    return c; }
+  var g=el("div","eq-g");
+  g.appendChild(fisa("Rată de câștig", wr===null?"–":Math.round(wr*100)+"%",
+    (dec&&ci)?("din "+dec+" decise · 90%: "+ci[0]+"\u2013"+ci[1]+"%"):(dec?("din "+dec+" decise"):""),
+    wr===null?"":(wr>=0.52?"up":wr<0.40?"dn":"")));
+  g.appendChild(fisa("R pe trade",(rt>0?"+":rt<0?"\u2212":"")+Math.abs(rt).toFixed(2)+"R",
+    "baza de planificare: +0,50R", rt>=0.5?"up":rt<0?"dn":""));
+  g.appendChild(fisa("Scădere maximă","\u2212"+dd.toFixed(dd%1?1:0)+"R","de la cel mai bun punct",dd>0?"dn":""));
+  g.appendChild(fisa("Serii","+"+maxW+" / \u2212"+maxL,"câștiguri / pierderi la rând"));
+  g.appendChild(fisa("Zile pe plus", zk.length?Math.round(100*pozitive/zk.length)+"%":"–",
+    zk.length?(pozitive+" din "+zk.length+" zile"):""));
+  function zr(k){ var v=zi[k]; return (v>0?"+":v<0?"\u2212":"")+Math.abs(v).toFixed(v%1?1:0)+"R"; }
+  function zc(k){ return zi[k]>0?"up":zi[k]<0?"dn":""; }
+  g.appendChild(fisa("Cea mai bună zi", best?zr(best):"–", best?dmyShort(best):"", best?zc(best):""));
+  g.appendChild(fisa("Cea mai slabă zi", worst?zr(worst):"–", worst?dmyShort(worst):"", worst?zc(worst):""));
+  g.appendChild(fisa("Prag de rentabilitate","33%","la RR 1:2; pragul de lucru e 40%"));
+  w.appendChild(g);
+
+  if(n<15) w.appendChild(el("p","note","Sub 15 tradeuri cifrele sunt orientative."));
+  w.appendChild(el("p","note","WR = câștiguri din tradeurile decise. Scăderea maximă e cea mai mare cădere de la un vârf al curbei. Zilele cu ★★★ sunt scoase din calcul."));
+
+  var box=el("div","mo-l"); w.appendChild(box);
+  var srt=F.slice().sort(function(a,b){ return (b.date+(b.time||"")).localeCompare(a.date+(a.time||"")); });
+  if(!srt.length) box.appendChild(el("div","empty","Niciun trade pentru filtrele alese."));
+  else ledgerInto(box,srt,0);
+  tpopOpen(w); }
+
 function renderJournal(){
   paintSeg($("jSrc")); paintSeg($("fltInst")); paintSeg($("fltRes"));
   if($("jTitle")) $("jTitle").firstChild.nodeValue="Statistică · "+srcName()+" ";
@@ -3863,6 +3962,10 @@ function wdOpen(){
   w.appendChild(add);
   tpopOpen(w); }
 if($("btnWd")) $("btnWd").onclick=function(){ wdOpen(); };
+(function(){ var c=$("eqCard"); if(!c) return;
+  var go=function(){ if(typeof eqOpen==="function") eqOpen(); };
+  c.addEventListener("click",go);
+  c.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); })();
 wdDot();
 function mtReal(a){ var b=mt5.base;
   return (b?(+b.bal||0):(+(a&&a.size)||10000))+mtNet(); }
