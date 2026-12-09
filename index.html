@@ -1698,15 +1698,6 @@ html[data-theme="lumina"] .clocks{
   background-image:linear-gradient(rgba(255,255,255,.88),rgba(255,255,255,.88))!important}
 
 /* --- un comutator simplu, cu text normal --- */
-.swRow{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);
-  margin-top:var(--s3);padding:13px var(--s4);border-radius:var(--r-ctl);
-  border:1px solid var(--hair);background:rgba(255,255,255,.04);cursor:pointer}
-.swRow>span{display:flex;flex-direction:column;gap:2px;min-width:0;
-  font-size:var(--fs-body);font-weight:600;color:var(--t1);text-transform:none;letter-spacing:0}
-.swRow>span i{font-style:normal;font-size:var(--fs-meta);font-weight:400;color:var(--t3);
-  text-transform:none;letter-spacing:0}
-.swRow input[type=checkbox]{flex:0 0 auto;width:22px;height:22px;min-height:0!important;
-  margin:0;padding:0!important;accent-color:var(--accent);border-radius:6px}
 
 /* --- butonul de retrageri din bara de sus --- */
 .tb-wd{position:relative;flex:0 0 auto}
@@ -1758,6 +1749,18 @@ html[data-shape="bland"] .lg input,html[data-shape="bland"] .lg button{border-ra
 .srv-pw,.srv-pw span{text-transform:none!important;letter-spacing:0!important;
   font-size:var(--fs-meta)!important;font-weight:500}
 .srv-adv .linkbtn{font-size:var(--fs-meta)}
+
+/* --- scanarea codului QR --- */
+.scOv{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;padding:20px;
+  background:rgba(4,7,12,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.scBox{position:relative;width:min(78vw,320px);aspect-ratio:1;border-radius:22px;overflow:hidden;
+  background:#000;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.scBox video{width:100%;height:100%;object-fit:cover;display:block}
+.scFrame{position:absolute;inset:12%;border:2px solid rgba(255,255,255,.85);border-radius:14px;
+  box-shadow:0 0 0 2000px rgba(0,0,0,.28)}
+.scTxt{margin:0;max-width:320px;text-align:center;font-size:14px;line-height:1.45;color:var(--t2)}
+.scOv .ghost{width:auto;min-width:150px}
 </style>
 
 <div class="tpop" id="tpop" hidden>
@@ -1987,7 +1990,6 @@ html[data-shape="bland"] .lg input,html[data-shape="bland"] .lg button{border-ra
         <div><i id="dbDot"></i><span id="dbTxt">Se încarcă tradeurile…</span></div>
         <div><i id="swDot"></i><span id="swTxt">Offline: se verifică…</span></div>
       </div>
-      <label class="swRow" for="liteSw"><span>Mod ușor<i>fără blur și fundal animat — pentru telefoane mai vechi</i></span><input type="checkbox" id="liteSw"></label>
       <button type="button" class="ghost wide" id="btnReload" style="margin-top:12px">Încarcă din Sheets</button>
       <p class="note" style="margin-top:11px">Versiunea <b id="buildTxt">—</b> <span id="srcTxt"></span> · <button type="button" class="tiny" id="btnVer">Caută versiune nouă</button></p>
       <p class="msg" id="verMsg" hidden></p>
@@ -2005,18 +2007,6 @@ html[data-shape="bland"] .lg input,html[data-shape="bland"] .lg button{border-ra
       <button type="button" class="ghost wide" id="btnAuto">Oprește sincronizarea</button>
     </div>
 
-    <div class="card"><h2>Sold real · MT5</h2>
-      <p class="hint" style="margin:-4px 0 11px">Poza din MT5 → History (tranzacțiile zilei) sau din raportul de cont (soldul întreg). Aplicația le citește și ține soldul la bănuț.</p>
-      <div class="f" style="margin-bottom:11px"><label for="mtAcc">Contul din poză</label><select id="mtAcc"></select></div>
-      <input type="file" id="mtFile" accept="image/*" hidden>
-      <button type="button" class="ghost wide" id="btnMt">Încarcă poza din MT5</button>
-      <p class="note" id="mtStat" hidden style="margin-top:9px"></p>
-      <div id="mtSum" hidden></div>
-      <div id="mtList"></div>
-    </div>
-
-
-  </div><div class="col">
     <div class="card"><h2>Aspect</h2>
       <div class="avrow">
         <div class="avprev" id="avPrev">TA</div>
@@ -2050,6 +2040,17 @@ html[data-shape="bland"] .lg input,html[data-shape="bland"] .lg button{border-ra
 
       <p class="note">Poza, tema, fundalul și reglajele se salvează doar pe acest dispozitiv.</p>
     </div>
+    <div hidden id="mtHidden">
+      <div class="f"><label for="mtAcc">Contul din poză</label><select id="mtAcc"></select></div>
+      <input type="file" id="mtFile" accept="image/*" hidden>
+      <button type="button" id="btnMt">Încarcă poza din MT5</button>
+      <p class="note" id="mtStat" hidden></p>
+      <div id="mtSum" hidden></div>
+      <div id="mtList"></div>
+    </div>
+
+
+  </div><div class="col">
 
     <div class="card"><h2>Partajare</h2>
       <p class="hint" style="margin:-4px 0 11px">Cine are linkul poate <b>citi și scrie</b> în foaia ta. Cod separat de parolă, anulabil oricând.</p>
@@ -2290,7 +2291,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="08.12.2026 19:05";   /* amprenta versiunii */
+var BUILD="09.12.2026 11:25";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -2506,35 +2507,8 @@ function paintBgs(){ var box=$("bgList"); if(!box) return;
   Array.prototype.forEach.call(box.children,function(b){ b.setAttribute("aria-pressed", b.dataset.id===cur); }); }
 applyBg(curBg());
 
-/* ---------- fluiditate: măsoară o dată, la prima derulare ---------- */
-(function(){
-  var K="tradeapp-fx", W=7*864e5;
-  var v=null; try{ v=JSON.parse(localStorage.getItem(K)||"null"); }catch(e){}
-  /* prima deschidere: pornim în mod ușor. Merge peste tot, și pe telefoane vechi. */
-  if(!v){ document.documentElement.classList.add("lite");
-    try{ localStorage.setItem(K,JSON.stringify({mode:"lite",at:Date.now(),user:true})); }catch(e){}
-    return; }
-  /* dacă ai ales tu, alegerea rămâne — măsurătoarea automată n-o mai schimbă */
-  if(v.user){ if(v.mode==="lite") document.documentElement.classList.add("lite"); return; }
-  if(v.mode && (Date.now()-v.at)<W){
-    if(v.mode==="lite") document.documentElement.classList.add("lite");
-    return; }
-  var ts=[], t0=0, busy=false, armed=false;
-  function save(mode){ try{ localStorage.setItem(K,JSON.stringify({mode:mode,at:Date.now()})); }catch(e){} }
-  function tick(t){ ts.push(t);
-    if(performance.now()-t0<1000){ requestAnimationFrame(tick); return; }
-    busy=false;
-    var d=[],i; for(i=1;i<ts.length;i++) d.push(ts[i]-ts[i-1]);
-    if(d.length<14){ arm(); return; }                 /* prea puține cadre: mai încercăm o dată */
-    d.sort(function(a,b){ return a-b; });
-    var med=d[Math.floor(d.length/2)];
-    if(med>32){ document.documentElement.classList.add("lite"); save("lite"); }
-    else save("full"); }
-  function start(){ if(busy) return; busy=true; armed=false; ts=[]; t0=performance.now(); requestAnimationFrame(tick); }
-  function arm(){ if(armed) return; armed=true;
-    window.addEventListener("scroll",start,{passive:true,once:true}); }
-  setTimeout(arm,3500);                                /* nu măsurăm în timpul pornirii */
-})();
+/* ---------- fluiditate: modul ușor e pornit mereu ---------- */
+document.documentElement.classList.add("lite");
 document.addEventListener("visibilitychange",function(){
   document.documentElement.classList.toggle("bgpause",document.hidden); });
 
@@ -5011,17 +4985,7 @@ if($("btnPrune")) $("btnPrune").onclick=function(){
     if(reloaded) return; reloaded=true; });
 })();
 
-/* ---------- mod ușor, pornit de mână ---------- */
-(function(){
-  var K="tradeapp-fx", sw=$("liteSw"); if(!sw) return;
-  function stare(){ return document.documentElement.classList.contains("lite"); }
-  sw.checked=stare();
-  sw.addEventListener("change",function(){
-    document.documentElement.classList.toggle("lite",sw.checked);
-    try{ localStorage.setItem(K,JSON.stringify({mode:sw.checked?"lite":"full",at:Date.now(),user:true})); }catch(e){} });
-  /* dacă măsurătoarea automată îl pornește mai târziu, bifa se aliniază */
-  setTimeout(function(){ sw.checked=stare(); },6000);
-})();
+
 
 /* ---------- copie de siguranță ---------- */
 function bkMsg(t,cls){ var m=$("bkMsg"); if(!m) return; m.hidden=false; m.className="msg"+(cls?" "+cls:""); m.textContent=t; }
@@ -5430,6 +5394,7 @@ var QR=(function(){
       '<label class="srv-pw"><input type="checkbox" id="srvPw" checked><span>cu parolă</span></label>'+
       '<div id="srvAdvBox" hidden><div class="f" style="margin-top:10px"><label for="srvUrl">URL Apps Script (/exec)</label>'+
       '<input id="srvUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div></div></div>'+
+    '<button type="button" class="ghost wide" id="srvScan" hidden style="margin-top:12px">Scanează un cod QR</button>'+
     '<div id="srvQrWrap" hidden><button type="button" class="ghost wide" id="srvQr" style="margin-top:12px">Cod QR pentru alt dispozitiv</button>'+
       '<div id="srvQrBox" hidden></div></div>'+
     '<p class="note">Datele se țin doar pe dispozitivul ăsta. iPhone-ul le poate salva în Parole și le completează cu Face ID. Pe un telefon nou, scanezi codul QR cu camera și se conectează singur.</p>';
@@ -5445,6 +5410,7 @@ var QR=(function(){
   if(!hasUrl){ document.getElementById("srvAdvBox").hidden=false;
     document.getElementById("srvAdv").textContent="Ascunde adresa"; }
   document.getElementById("srvQrWrap").hidden=!hasUrl;
+  document.getElementById("srvScan").hidden=false;
 
   document.getElementById("srvForm").addEventListener("submit",function(ev){ ev.preventDefault(); go(); });
   var go=once(async function(){
@@ -5458,6 +5424,98 @@ var QR=(function(){
     try{ await window.__srvCall("ping"); say("Conectat. Reîncarc aplicația…","ok"); setTimeout(function(){ location.reload(); },800); }
     catch(e){ say(e.code==="bad_token"?"Parolă greșită.":"Nu merge: "+(e.message||e.code),"no"); }
   });
+
+  /* Scanare: camera citește codul QR arătat de celălalt dispozitiv. */
+  var scStream=null, scStop=false, scJs=null;
+  function scClose(){
+    scStop=true;
+    if(scStream){ scStream.getTracks().forEach(function(t){ t.stop(); }); scStream=null; }
+    var ov=document.getElementById("scOv"); if(ov) ov.remove();
+    document.documentElement.style.overflow=""; }
+  /* cititorul se încarcă doar când scanezi: întâi de pe site, apoi de pe internet */
+  function scJsQR(cb){
+    if(window.jsQR) return cb(window.jsQR);
+    if(scJs==="nu") return cb(null);
+    var surse=["jsqr.js","https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"], i=0;
+    (function next(){
+      if(i>=surse.length){ scJs="nu"; return cb(null); }
+      var sc=document.createElement("script");
+      sc.src=surse[i++];
+      sc.onload=function(){ window.jsQR?cb(window.jsQR):next(); };
+      sc.onerror=next;
+      document.head.appendChild(sc); })(); }
+  function scApply(txt){
+    var i=String(txt).indexOf("#s=");
+    if(i<0){ return false; }
+    try{
+      var d=JSON.parse(window.__b64d(String(txt).slice(i+3)));
+      if(!d || !/^https:\/\/script\.google\.com\/.+\/exec$/.test(d.u||"")) return false;
+      scClose();
+      u.value=d.u; if(d.t) t.value=d.t;
+      document.getElementById("srvAdvBox").hidden=true;
+      document.getElementById("srvAdv").textContent="Adresa serverului";
+      say(d.t?"Cod citit. Apasă „Conectează-te”.":"Cod citit, fără parolă. Scrie parola și apasă „Conectează-te”.","ok");
+      if(d.t){ setTimeout(function(){ go(); },300); }
+      else t.focus();
+      return true;
+    }catch(e){ return false; } }
+  function scOpen(){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      say("Browserul ăsta nu poate folosi camera. Deschide linkul primit, sau pune adresa de mână.","no"); return; }
+    scStop=false;
+    var ov=document.createElement("div"); ov.id="scOv"; ov.className="scOv";
+    ov.innerHTML='<div class="scBox"><video id="scVid" playsinline muted autoplay></video>'+
+      '<div class="scFrame"></div></div>'+
+      '<p class="scTxt" id="scTxt">Ține codul QR de pe celălalt dispozitiv în cadru.</p>'+
+      '<button type="button" class="ghost" id="scX">Renunță</button>';
+    document.body.appendChild(ov);
+    document.documentElement.style.overflow="hidden";
+    ov.addEventListener("click",function(e){ if(e.target===ov) scClose(); });
+    document.getElementById("scX").onclick=scClose;
+    var vid=document.getElementById("scVid"), txt=document.getElementById("scTxt");
+    navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}})
+      .catch(function(){ return navigator.mediaDevices.getUserMedia({video:true}); })
+      .then(function(st){
+        if(scStop){ st.getTracks().forEach(function(t2){ t2.stop(); }); return; }
+        scStream=st; vid.srcObject=st; return vid.play().catch(function(){});
+      })
+      .then(function(){ if(scStop||!scStream) return; porneste(); })
+      .catch(function(err){
+        txt.textContent=(err && err.name==="NotAllowedError")
+          ? "N-ai dat voie la cameră. Dă-i voie din bara de adrese și încearcă iar."
+          : "Nu pot porni camera aici."; });
+    function porneste(){
+      if("BarcodeDetector" in window){
+        try{
+          var det=new window.BarcodeDetector({formats:["qr_code"]});
+          var buc=function(){
+            if(scStop) return;
+            det.detect(vid).then(function(r){
+              if(r && r.length && scApply(r[0].rawValue)) return;
+              if(!scStop) requestAnimationFrame(buc);
+            }).catch(function(){ if(!scStop) setTimeout(buc,200); }); };
+          buc(); return;
+        }catch(e){}
+      }
+      txt.textContent="Se pregătește cititorul…";
+      scJsQR(function(jq){
+        if(!jq){ txt.textContent="Nu pot citi coduri în browserul ăsta fără internet. Folosește linkul primit."; return; }
+        txt.textContent="Ține codul QR de pe celălalt dispozitiv în cadru.";
+        var cv=document.createElement("canvas"), g=cv.getContext("2d",{willReadFrequently:true});
+        var buc2=function(){
+          if(scStop) return;
+          if(vid.videoWidth){
+            var W=Math.min(640,vid.videoWidth), H=Math.round(vid.videoHeight*W/vid.videoWidth);
+            cv.width=W; cv.height=H; g.drawImage(vid,0,0,W,H);
+            try{
+              var d=g.getImageData(0,0,W,H);
+              var r=jq(d.data,W,H,{inversionAttempts:"attemptBoth"});
+              if(r && r.data && scApply(r.data)) return;
+            }catch(e){}
+          }
+          setTimeout(buc2,120); };
+        buc2(); }); } }
+  document.getElementById("srvScan").onclick=scOpen;
 
   function cuParola(){ var c2=document.getElementById("srvPw"); return !c2 || c2.checked; }
   function parLink(cc){ return location.origin+location.pathname+"#s="+
