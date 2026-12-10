@@ -1836,6 +1836,22 @@ html[data-shape="bland"] .lg input,html[data-shape="bland"] .lg button{border-ra
 
 .mc-t{margin-top:var(--s4)}
 .mc-t .eq-g{margin-top:var(--s3)}
+
+/* --- Istoric tradeuri: un buton în loc de listă --- */
+.histBtn{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);
+  width:100%;margin-top:var(--s2);padding:16px var(--s4);
+  border:1px solid var(--hair);border-radius:var(--r-card);
+  background:rgba(255,255,255,.04);color:var(--t1);
+  font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .12s ease,border-color .12s ease}
+.histBtn:active{transform:scale(.995);border-color:rgba(255,255,255,.18)}
+.hb-t{font-size:var(--fs-card);font-weight:650;letter-spacing:-.01em}
+.hb-n{font-size:var(--fs-meta);color:var(--t3);font-variant-numeric:tabular-nums;
+  white-space:nowrap}
+.hb-n.up{color:var(--win)} .hb-n.dn{color:var(--loss)}
+.histBtn::after{content:"";flex:0 0 auto;width:7px;height:7px;margin-left:2px;
+  border-right:2px solid var(--t3);border-bottom:2px solid var(--t3);
+  transform:rotate(-45deg)}
 </style>
 
 <div class="tpop" id="tpop" hidden>
@@ -1938,7 +1954,10 @@ html[data-shape="bland"] .lg input,html[data-shape="bland"] .lg button{border-ra
       </div>
     </div>
     <div class="sec"><span id="jTitle">Tradeuri</span><span class="chip" id="jN">0</span></div>
-    <div class="list" id="jList"></div>
+    <button type="button" class="histBtn" id="jHist">
+      <span class="hb-t">Istoric tradeuri</span>
+      <span class="hb-n" id="jHistN">–</span>
+    </button>
   </div><div class="col jAn">
     <div class="an-cap">Analiză</div>
     <div class="card eq" id="eqCard" role="button" tabindex="0" aria-label="Toate tradeurile și statistica din spatele curbei">
@@ -2407,7 +2426,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="10.12.2026 15:00";   /* amprenta versiunii */
+var BUILD="10.12.2026 15:50";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -3897,14 +3916,52 @@ function renderJournal(){
   } else s+='<text x="'+(W_/2)+'" y="'+(H_/2)+'" text-anchor="middle">Niciun trade cu rezultat</text>';
   $("jEq").innerHTML='<svg viewBox="0 0 '+W_+' '+H_+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Curba R cumulat">'+s+'</svg>';
   // list
-  var list=$("jList"); list.textContent="";
+
   var S=F.slice().sort(function(a,b){return (b.date+(b.time||"")).localeCompare(a.date+(a.time||""));});
-  if(!S.length){ list.appendChild(el("div","empty",
-    cf.src!=="live" ? "Nimic în "+srcName()+". Sincronizează backtestul din cardul de jos."
-    : (sheetLoaded?"Niciun trade pentru filtrele alese.":"Încarcă tradeurile din Sheets cu butonul de sus."))); return; }
-  ledgerInto(list,S,jLimit);
-  if(S.length>jLimit){ var mb=el("button","more","Arată încă "+Math.min(40,S.length-jLimit)); mb.type="button"; mb.onclick=function(){ jLimit+=40; renderJournal(); }; list.appendChild(mb); }
+  if(!S.length && $("jHistN")){
+    $("jHistN").className="hb-n";
+    $("jHistN").textContent = cf.src!=="live" ? "gol — sincronizează backtestul"
+      : (sheetLoaded ? "niciun trade pentru filtre" : "încarcă tradeurile din Sheets"); }
+  if(S.length && $("jHistN")){
+    var R2=0; S.forEach(function(t){ if(t.res) R2+=rOf(t.res); });
+    $("jHistN").textContent=S.length+(S.length===1?" trade · ":" tradeuri · ")+fmtR(R2);
+    $("jHistN").className="hb-n "+(R2>0?"up":R2<0?"dn":""); }
 }
+
+/* Istoricul, într-o fereastră: lista nu mai stă în pagină. */
+function histOpen(){
+  var S=filtered().slice().sort(function(a,b){ return (b.date+(b.time||"")).localeCompare(a.date+(a.time||"")); });
+  var w=el("div","moPop");
+  var R2=0,W=0,L=0,B=0;
+  S.forEach(function(t){ if(!t.res) return; R2+=rOf(t.res);
+    var k=resKey(t.res); if(k==="W")W++; else if(k==="L")L++; else if(k==="BE")B++; });
+  var hd=el("div","mo-h");
+  hd.appendChild(el("div","mo-t","Istoric · "+srcName()));
+  hd.appendChild(el("div","mo-r "+(R2>0?"up":R2<0?"dn":"fl"),(R2>0?"+":R2<0?"\u2212":"")+Math.abs(R2).toFixed(R2%1?1:0)+"R"));
+  w.appendChild(hd);
+  var sb=el("div","mo-s");
+  sb.appendChild(el("span",null,S.length+(S.length===1?" trade":" tradeuri")));
+  if(W+L) sb.appendChild(el("span",null,Math.round(100*W/(W+L))+"% câștig"));
+  sb.appendChild(el("span",null,W+"W \u00b7 "+L+"L \u00b7 "+B+"BE"));
+  var ff=[];
+  if(jf.inst!=="CORE") ff.push({CORE:"",DAX:"DAX",GBPUSD:"GU",ALL:"toate piețele"}[jf.inst]);
+  if(jf.month) ff.push(LUNI_D[+jf.month.slice(5,7)-1]+" "+jf.month.slice(0,4));
+  if(jf.res) ff.push(resKey(jf.res));
+  if(ff.length) sb.appendChild(el("span",null,ff.join(" · ")));
+  w.appendChild(sb);
+  var box=el("div","mo-l"); w.appendChild(box);
+  if(!S.length){ box.appendChild(el("div","empty","Niciun trade pentru filtrele alese.")); tpopOpen(w); return; }
+  var lim=200;
+  function umple(){
+    box.textContent="";
+    ledgerInto(box,S,lim);
+    if(S.length>lim){
+      var mb=el("button","more","Arată încă "+Math.min(200,S.length-lim));
+      mb.type="button"; mb.onclick=function(){ lim+=200; umple(); };
+      box.appendChild(mb); } }
+  umple();
+  tpopOpen(w); }
+if($("jHist")) $("jHist").onclick=histOpen;
 
 /* ---------- form ---------- */
 function readForm(){ return {id:editing, dest:f.dest, inst:f.inst, dir:f.dir, mss:f.mss, res:f.res, date:dateToISO($("fDate").value), time:timeOK($("fTime").value),
