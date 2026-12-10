@@ -1960,16 +1960,17 @@ html[data-shape="bland"] .lg input,html[data-shape="bland"] .lg button{border-ra
 
     <div class="card" id="mcCard"><h2>Ce se poate întâmpla <span class="chip" id="mcN">–</span></h2>
       <p class="note" style="margin:-4px 0 12px">Îți rejoacă tranzacțiile de mii de ori, în ordini diferite, ca să vezi toate finalurile posibile — nu doar cel care s-a nimerit.</p>
+      <div class="seg" id="mcUnit" role="group" aria-label="Cum rejoacă" style="margin-bottom:14px"></div>
       <div class="sl">
         <div class="sl-h"><span>Risc pe trade</span><b id="mcRkV">1,0%</b></div>
         <input type="range" id="mcRk" min="25" max="200" step="25" value="100" aria-label="Risc pe trade">
       </div>
       <div class="sl">
-        <div class="sl-h"><span>Câte tranzacții înainte</span><b id="mcNtV">200</b></div>
+        <div class="sl-h"><span id="mcNtL">Câte tranzacții înainte</span><b id="mcNtV">200</b></div>
         <input type="range" id="mcNt" min="25" max="500" step="25" value="200" aria-label="Câte tranzacții">
       </div>
       <div class="sl">
-        <div class="sl-h"><span>Tranzacții pe lună</span><b id="mcPmV">24</b></div>
+        <div class="sl-h"><span id="mcPmL">Tranzacții pe lună</span><b id="mcPmV">24</b></div>
         <input type="range" id="mcPm" min="4" max="60" step="2" value="24" aria-label="Tranzacții pe lună">
       </div>
       <div class="row">
@@ -2406,7 +2407,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="10.12.2026 13:45";   /* amprenta versiunii */
+var BUILD="10.12.2026 15:00";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -3638,7 +3639,10 @@ function eqOpen(){
   tpopOpen(w); }
 
 /* „Ce se poate întâmpla": rejoacă tranzacțiile în ordini la întâmplare. */
-var mcCfg={risk:1.0,n:200,tg:10,lm:8,pm:24};
+var mcCfg={risk:1.0,n:200,tg:10,lm:8,pm:24,unit:"trade"};
+function mcUn(){ return mcCfg.unit==="zi"
+  ? {s:"zi",p:"zile",ac:"ziua",acp:"zilele",lung:"zile"}
+  : {s:"tranzacție",p:"tranzacții",ac:"tranzacția",acp:"tranzacțiile",lung:"tranzacții"}; }
 var mcF={liq:"",iv:"",su:"",mss:"",dir:"",zi:""};
 function mcRows(){
   return filtered().filter(function(t){
@@ -3650,7 +3654,13 @@ function mcRows(){
     if(mcF.dir && String(t.dir||"").toUpperCase()!==mcF.dir) return false;
     if(mcF.zi){ var d=parseISO(t.date); if(isNaN(d)||ZILE_D[d.getDay()]!==mcF.zi) return false; }
     return true; }); }
-function mcPool(){ return mcRows().map(function(t){ return rOf(t.res); }); }
+function mcPool(){
+  var R=mcRows();
+  if(mcCfg.unit!=="zi") return R.map(function(t){ return rOf(t.res); });
+  /* zi cu zi: adun R-ul fiecărei zile, ca să rămână împreună ce s-a întâmplat împreună */
+  var z={}; R.forEach(function(t){ if(!t.date) return; z[t.date]=(z[t.date]||0)+rOf(t.res); });
+  return Object.keys(z).map(function(k){ return z[k]; }); }
+function mcZile(){ var z={}; mcRows().forEach(function(t){ if(t.date) z[t.date]=1; }); return Object.keys(z).length; }
 function mcNarrow(){ return !!(mcF.liq||mcF.iv||mcF.su||mcF.mss||mcF.dir||mcF.zi); }
 /* umple listele cu ce există chiar în datele alese */
 function mcFill(){
@@ -3675,21 +3685,22 @@ function mcFill(){
   mcChip(); }
 function mcChip(){
   var rows=mcRows(), c=$("mcN"), w=$("mcWarn");
-  if(c) c.textContent=rows.length+" de rejucat";
+  if(c) c.textContent=(mcCfg.unit==="zi"?mcZile()+" zile":rows.length+" tranzacții")+" de rejucat";
   if(!w) return;
   if(!mcNarrow()){ w.hidden=true; return; }
   w.hidden=false;
-  if(rows.length<20){ w.className="msg no";
-    w.textContent="Doar "+rows.length+" tranzacții. Prea puține ca să însemne ceva — lărgește filtrele."; }
-  else if(rows.length<40){ w.className="msg";
-    w.textContent=rows.length+" tranzacții. Cifrele ies, dar sunt orientative. Și atenție: dacă ai ales filtrul uitându-te la aceleași date, rezultatul e mai frumos decât realitatea."; }
+  var cnt2=(mcCfg.unit==="zi")?mcZile():rows.length, UN=mcUn().p;
+  if(cnt2<20){ w.className="msg no";
+    w.textContent="Doar "+cnt2+" "+UN+". Prea puține ca să însemne ceva — lărgește filtrele."; }
+  else if(cnt2<40){ w.className="msg";
+    w.textContent=cnt2+" "+UN+". Cifrele ies, dar sunt orientative. Și atenție: dacă ai ales filtrul uitându-te la aceleași date, rezultatul e mai frumos decât realitatea."; }
   else { w.className="msg";
     w.textContent="Atenție: dacă ai ales filtrul uitându-te la aceleași date, rezultatul e mai frumos decât realitatea. Verifică-l pe Live sau pe TOTW."; } }
 function mcRun(){
   var pool=mcPool(), out=$("mcOut"); if(!out) return;
   out.textContent="";
   if(pool.length<20){
-    out.appendChild(el("p","msg no","Îți trebuie cel puțin 20 de tranzacții cu rezultat. Acum ai "+pool.length+". Lărgește filtrele — "+
+    out.appendChild(el("p","msg no","Îți trebuie cel puțin 20 de "+mcUn().p+". Acum ai "+pool.length+". Lărgește filtrele — "+
       (mcNarrow()?"pune „orice” la lichiditate, interval sau setup":"alege altă zonă sau altă lună sus")+"."));
     return; }
   var SIMS=(window.innerWidth>=1000)?20000:8000;
@@ -3740,12 +3751,13 @@ function mcRun(){
     var tg2=el("div","eq-g");
     function f2(e2,v2,s2){ var c=el("div","eq-c"); c.appendChild(el("span","eq-e",e2));
       c.appendChild(el("b","eq-v",v2)); if(s2) c.appendChild(el("span","eq-s",s2)); return c; }
-    tg2.appendChild(f2("De obicei",med+" tranzacții",luni(med)+" la "+pm+" pe lună"));
-    tg2.appendChild(f2("Dacă merge bine",rep+" tranzacții",luni(rep)));
-    tg2.appendChild(f2("Dacă merge greu",rar+" tranzacții",luni(rar)));
+    var U=mcUn();
+    tg2.appendChild(f2("De obicei",med+" "+U.p,luni(med)+" la "+pm+" pe lună"));
+    tg2.appendChild(f2("Dacă merge bine",rep+" "+U.p,luni(rep)));
+    tg2.appendChild(f2("Dacă merge greu",rar+" "+U.p,luni(rar)));
     tc.appendChild(tg2);
     if(neither>SIMS*0.05) tc.appendChild(el("p","note",
-      Math.round(neither/SIMS*100)+"% din runde nu ajung nici la țintă nici la limită în "+N+" de tranzacții — alea nu intră în cifrele de sus."));
+      Math.round(neither/SIMS*100)+"% din runde nu ajung nici la țintă nici la limită în "+N+" de "+mcUn().p+" — alea nu intră în cifrele de sus."));
     out.appendChild(tc);
   }
 
@@ -3757,7 +3769,7 @@ function mcRun(){
   var acc=0, cum={};
   keys.forEach(function(x){ acc+=cnt[x]; cum[x]=acc/SIMS; });
   var sec=el("div","mc-sec");
-  sec.appendChild(el("div","mc-h","Serii de pierderi la rând, în "+N+" de tranzacții"));
+  sec.appendChild(el("div","mc-h",(mcCfg.unit==="zi"?"Zile pe minus la rând, în ":"Serii de pierderi la rând, în ")+N+" de "+mcUn().p));
   var lst=el("div","mc-l");
   [3,4,5,6,7,8,9,10,12].forEach(function(x){
     var pr=cum[x]; if(pr===undefined){ var best=null;
@@ -3771,7 +3783,8 @@ function mcRun(){
     r.appendChild(el("b","mc-p",(pr>=0.01?Math.round(pr*100)+"%":"sub 1%")));
     lst.appendChild(r); });
   sec.appendChild(lst);
-  sec.appendChild(el("p","note","Cât de des apare măcar o dată o serie atât de lungă. Ce apare des e normal — nu schimbi nimic. Ce apare sub 2% e semnal că ceva s-a stricat."));
+  sec.appendChild(el("p","note","Cât de des apare măcar o dată o serie atât de lungă. Ce apare des e normal — nu schimbi nimic. Ce apare sub 2% e semnal că ceva s-a stricat."+
+    (mcCfg.unit==="zi"?" O zi pe minus poate însemna una sau două tranzacții pierdute.":"")));
   out.appendChild(sec);
 
   var dsrt=dds.slice().sort(function(a,b){ return a-b; });
@@ -3781,10 +3794,12 @@ function mcRun(){
     c.appendChild(el("b","eq-v",v2)); if(s2) c.appendChild(el("span","eq-s",s2)); return c; }
   g.appendChild(f("Scădere obișnuită","\u2212"+dsrt[(dsrt.length/2)|0].toFixed(1)+"%","de la cel mai bun punct"));
   g.appendChild(f("Scădere rară","\u2212"+dsrt[(dsrt.length*0.95)|0].toFixed(1)+"%","1 din 20 de runde"));
-  g.appendChild(f("Serie obișnuită",ssrt[(ssrt.length/2)|0]+" pierderi","la rând"));
-  g.appendChild(f("Serie rară",ssrt[(ssrt.length*0.95)|0]+" pierderi","1 din 20 de runde"));
+  var UU=(mcCfg.unit==="zi")?" zile":" pierderi";
+  g.appendChild(f("Serie obișnuită",ssrt[(ssrt.length/2)|0]+UU,"la rând"));
+  g.appendChild(f("Serie rară",ssrt[(ssrt.length*0.95)|0]+UU,"1 din 20 de runde"));
   out.appendChild(g);
-  var fnote="Calculat pe "+pool.length+" tranzacții din "+srcName()+", fără ★★★.";
+  var fnote="Calculat pe "+pool.length+" "+mcUn().p+" din "+srcName()+", fără ★★★."+
+    (mcCfg.unit==="zi"?" Zilele se rejoacă întregi, deci ce s-a pierdut împreună rămâne împreună.":"");
   if(mcNarrow()){
     var parts=[];
     if(mcF.liq) parts.push(mcF.liq);
@@ -3794,7 +3809,8 @@ function mcRun(){
     if(mcF.dir) parts.push(mcF.dir.toLowerCase());
     if(mcF.zi) parts.push(mcF.zi.toLowerCase());
     fnote+=" Doar: "+parts.join(" · ")+"."; }
-  fnote+=" Funcționează doar dacă tranzacțiile sunt independente între ele.";
+  fnote+=(mcCfg.unit==="zi")?" Funcționează doar dacă zilele sunt independente între ele."
+                             :" Funcționează doar dacă tranzacțiile sunt independente între ele.";
   out.appendChild(el("p","note",fnote));
 }
 function mcFan(paths,TG,LM){
@@ -4246,6 +4262,19 @@ if($("btnWd")) $("btnWd").onclick=function(){ wdOpen(); };
     $("mcTgV").textContent="+"+mcCfg.tg+"%";
     $("mcLmV").textContent="\u2212"+mcCfg.lm+"%"; }
   [rk,nt,tg,lm,pm].forEach(function(e){ e.addEventListener("input",paint); });
+  var mem={trade:["200","24"],zi:["120","12"]};
+  if($("mcUnit")) seg($("mcUnit"),["trade","zi"],function(v){
+      mcCfg.unit=v;
+      $("mcNtL").textContent=(v==="zi")?"Câte zile înainte":"Câte tranzacții înainte";
+      $("mcPmL").textContent=(v==="zi")?"Zile de tranzacționare pe lună":"Tranzacții pe lună";
+      /* fiecare mod își ține valorile lui */
+      if(v==="zi"){ mem.trade=[nt.value,pm.value];
+        nt.max=200; pm.max=22; nt.value=mem.zi[0]; pm.value=mem.zi[1]; }
+      else { mem.zi=[nt.value,pm.value];
+        nt.max=500; pm.max=60; nt.value=mem.trade[0]; pm.value=mem.trade[1]; }
+      paint(); mcChip();
+      var o=$("mcOut"); if(o) o.textContent=""; $("mcGo").textContent="Rulează";
+    },["Tranzacție cu tranzacție","Zi cu zi"],function(){ return mcCfg.unit; });
   paint();
   [["mcLiq","liq"],["mcIv","iv"],["mcSu","su"],["mcMss","mss"],["mcDir","dir"],["mcZi","zi"]]
     .forEach(function(pr){ var e=$(pr[0]); if(!e) return;
