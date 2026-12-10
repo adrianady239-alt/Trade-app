@@ -2431,7 +2431,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="10.12.2026 16:05";   /* amprenta versiunii */
+var BUILD="10.12.2026 16:25";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -3829,8 +3829,10 @@ function mcRun(){
   var g=el("div","eq-g"); g.style.marginTop="var(--s4)";
   function f(e2,v2,s2){ var c=el("div","eq-c"); c.appendChild(el("span","eq-e",e2));
     c.appendChild(el("b","eq-v",v2)); if(s2) c.appendChild(el("span","eq-s",s2)); return c; }
-  g.appendChild(f("Scădere obișnuită","\u2212"+dsrt[(dsrt.length/2)|0].toFixed(1)+"%","de la cel mai bun punct"));
-  g.appendChild(f("Scădere rară","\u2212"+dsrt[(dsrt.length*0.95)|0].toFixed(1)+"%","1 din 20 de runde"));
+  /* fără „−0.0%": sub 0,05% se scrie simplu 0% */
+  function ddTxt(x){ return (x<0.05) ? "0%" : "\u2212"+x.toFixed(1)+"%"; }
+  g.appendChild(f("Scădere obișnuită",ddTxt(dsrt[(dsrt.length/2)|0]),"de la cel mai bun punct"));
+  g.appendChild(f("Scădere rară",ddTxt(dsrt[(dsrt.length*0.95)|0]),"1 din 20 de runde"));
   var UU=(mcCfg.unit==="zi")?" zile":" pierderi";
   g.appendChild(f("Serie obișnuită",ssrt[(ssrt.length/2)|0]+UU,"la rând"));
   g.appendChild(f("Serie rară",ssrt[(ssrt.length*0.95)|0]+UU,"1 din 20 de runde"));
