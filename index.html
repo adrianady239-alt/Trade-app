@@ -1791,6 +1791,51 @@ html[data-shape="bland"] .lg input,html[data-shape="bland"] .lg button{border-ra
 .eq-s{font-size:10.5px;color:var(--t3);line-height:1.35}
 .eqPop .note{margin-top:var(--s3);font-size:11.5px}
 @media (min-width:520px){ .eq-g{grid-template-columns:1fr 1fr 1fr} }
+
+/* --- Ce se poate întâmpla (Monte Carlo) --- */
+#mcOut:empty{display:none}
+.mc-v{margin-top:var(--s4);padding:13px 14px;border-radius:var(--r-ctl);
+  border:1px solid var(--hair);background:rgba(255,255,255,.04);
+  display:flex;flex-direction:column;gap:4px}
+.mc-v b{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.mc-v span{font-size:12.5px;color:var(--t2);line-height:1.45}
+.mc-v.ok{border-color:color-mix(in srgb,var(--win) 45%,transparent)}
+.mc-v.ok b{color:var(--win)}
+.mc-v.mid b{color:#FFC45C}
+.mc-v.no{border-color:color-mix(in srgb,var(--loss) 45%,transparent)}
+.mc-v.no b{color:var(--loss)}
+.mc-fanbox{margin-top:var(--s4)}
+.mc-fan{width:100%;height:132px;display:block}
+.mc-fan .mcf{fill:none;stroke:rgba(255,255,255,.26);stroke-width:.8;vector-effect:non-scaling-stroke}
+.mc-fan .mcf.good{stroke:var(--win);stroke-opacity:.75}
+.mc-fan .mcf.bad{stroke:var(--loss);stroke-opacity:.75}
+.mc-fan .mcf-0{stroke:rgba(255,255,255,.3);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.mc-fan .mcf-t{stroke:var(--win);stroke-width:1;stroke-opacity:.55;vector-effect:non-scaling-stroke}
+.mc-fan .mcf-l{stroke:var(--loss);stroke-width:1;stroke-opacity:.55;vector-effect:non-scaling-stroke}
+.mc-lg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:11px;color:var(--t3)}
+.mc-lg .up{color:var(--win)} .mc-lg .dn{color:var(--loss)}
+.mc-sec{margin-top:var(--s5)}
+.mc-h{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--t3);margin-bottom:var(--s3)}
+.mc-l{display:flex;flex-direction:column;gap:7px}
+.mc-r{display:flex;align-items:center;gap:10px}
+.mc-k{flex:0 0 78px;font-size:12px;color:var(--t2);font-variant-numeric:tabular-nums}
+.mc-b{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.mc-b i{display:block;height:100%;border-radius:99px;background:var(--loss);opacity:.75}
+.mc-b i.rare{background:#FFC45C;opacity:.85}
+.mc-p{flex:0 0 54px;text-align:right;font-size:12.5px;font-weight:650;
+  font-variant-numeric:tabular-nums;color:var(--t1)}
+
+/* --- filtrele din „Ce se poate întâmpla" --- */
+.mc-f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.mc-f select{width:100%;min-height:44px!important;padding:10px 12px!important;
+  font-size:16px!important;border-radius:11px!important;border:1px solid var(--hair)!important;
+  background:rgba(255,255,255,.045)!important;color:var(--t1)!important}
+#mcWarn{margin-top:10px;font-size:12px;line-height:1.45}
+@media (min-width:1000px){ .mc-f{grid-template-columns:1fr 1fr 1fr} }
+
+.mc-t{margin-top:var(--s4)}
+.mc-t .eq-g{margin-top:var(--s3)}
 </style>
 
 <div class="tpop" id="tpop" hidden>
@@ -1911,6 +1956,44 @@ html[data-shape="bland"] .lg input,html[data-shape="bland"] .lg button{border-ra
       <p class="note" id="btStat">Backtest nesincronizat.</p>
       <p class="msg" id="btMsg" hidden></p>
       <p class="note">Zilele cu ★★★ sunt scoase din calcul. Culoarea arată rata de câștig, intensitatea arată câte tradeuri sunt în spate. Un filtru ales pe aceleași date e supraestimat.</p>
+    </div>
+
+    <div class="card" id="mcCard"><h2>Ce se poate întâmpla <span class="chip" id="mcN">–</span></h2>
+      <p class="note" style="margin:-4px 0 12px">Îți rejoacă tranzacțiile de mii de ori, în ordini diferite, ca să vezi toate finalurile posibile — nu doar cel care s-a nimerit.</p>
+      <div class="sl">
+        <div class="sl-h"><span>Risc pe trade</span><b id="mcRkV">1,0%</b></div>
+        <input type="range" id="mcRk" min="25" max="200" step="25" value="100" aria-label="Risc pe trade">
+      </div>
+      <div class="sl">
+        <div class="sl-h"><span>Câte tranzacții înainte</span><b id="mcNtV">200</b></div>
+        <input type="range" id="mcNt" min="25" max="500" step="25" value="200" aria-label="Câte tranzacții">
+      </div>
+      <div class="sl">
+        <div class="sl-h"><span>Tranzacții pe lună</span><b id="mcPmV">24</b></div>
+        <input type="range" id="mcPm" min="4" max="60" step="2" value="24" aria-label="Tranzacții pe lună">
+      </div>
+      <div class="row">
+        <div class="sl" style="flex:1">
+          <div class="sl-h"><span>Țintă</span><b id="mcTgV">+10%</b></div>
+          <input type="range" id="mcTg" min="2" max="20" step="1" value="10" aria-label="Țintă">
+        </div>
+        <div class="sl" style="flex:1">
+          <div class="sl-h"><span>Limită de pierdere</span><b id="mcLmV">−8%</b></div>
+          <input type="range" id="mcLm" min="2" max="20" step="1" value="8" aria-label="Limită">
+        </div>
+      </div>
+      <div class="lbl-cap" style="margin-top:16px">Doar tranzacțiile care au…</div>
+      <div class="mc-f">
+        <select id="mcLiq" aria-label="Lichiditate"></select>
+        <select id="mcIv" aria-label="Interval"></select>
+        <select id="mcSu" aria-label="Setup"></select>
+        <select id="mcMss" aria-label="MSS"></select>
+        <select id="mcDir" aria-label="Direcție"></select>
+        <select id="mcZi" aria-label="Ziua"></select>
+      </div>
+      <p class="msg" id="mcWarn" hidden></p>
+      <button type="button" class="primary wide" id="mcGo" style="margin-top:14px">Rulează</button>
+      <div id="mcOut"></div>
     </div>
   </div>
   </section>
@@ -2323,7 +2406,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="09.12.2026 14:05";   /* amprenta versiunii */
+var BUILD="10.12.2026 13:45";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -3554,6 +3637,192 @@ function eqOpen(){
   else ledgerInto(box,srt,0);
   tpopOpen(w); }
 
+/* „Ce se poate întâmpla": rejoacă tranzacțiile în ordini la întâmplare. */
+var mcCfg={risk:1.0,n:200,tg:10,lm:8,pm:24};
+var mcF={liq:"",iv:"",su:"",mss:"",dir:"",zi:""};
+function mcRows(){
+  return filtered().filter(function(t){
+    if(!resK(t) || !noStars(t)) return false;
+    if(mcF.liq && String(t.liq||"").toUpperCase()!==mcF.liq) return false;
+    if(mcF.iv  && ivOf(t)!==mcF.iv) return false;
+    if(mcF.su  && String(t.setup||"").toUpperCase()!==mcF.su) return false;
+    if(mcF.mss && String(t.mss||"").toUpperCase().indexOf(mcF.mss)<0) return false;
+    if(mcF.dir && String(t.dir||"").toUpperCase()!==mcF.dir) return false;
+    if(mcF.zi){ var d=parseISO(t.date); if(isNaN(d)||ZILE_D[d.getDay()]!==mcF.zi) return false; }
+    return true; }); }
+function mcPool(){ return mcRows().map(function(t){ return rOf(t.res); }); }
+function mcNarrow(){ return !!(mcF.liq||mcF.iv||mcF.su||mcF.mss||mcF.dir||mcF.zi); }
+/* umple listele cu ce există chiar în datele alese */
+function mcFill(){
+  var base=filtered().filter(function(t){ return resK(t) && noStars(t); });
+  function put(id,key,label,fn){
+    var sel=$(id); if(!sel) return;
+    var c={}; base.forEach(function(t){ var v=fn(t); if(v) c[v]=(c[v]||0)+1; });
+    var ks=Object.keys(c).sort(function(a,b){ return c[b]-c[a] || a.localeCompare(b,"ro"); });
+    var cur=mcF[key];
+    sel.textContent="";
+    var o0=el("option",null,label); o0.value=""; sel.appendChild(o0);
+    ks.forEach(function(k){ var op=el("option",null,k+" ("+c[k]+")"); op.value=k; sel.appendChild(op); });
+    if(cur && ks.indexOf(cur)<0){ mcF[key]=""; cur=""; }
+    sel.value=cur||""; }
+  put("mcLiq","liq","Orice lichiditate",function(t){ return String(t.liq||"").toUpperCase(); });
+  put("mcIv","iv","Orice interval",function(t){ return ivOf(t); });
+  put("mcSu","su","Orice setup",function(t){ return String(t.setup||"").toUpperCase(); });
+  put("mcMss","mss","Orice MSS",function(t){ var m=String(t.mss||"").toUpperCase();
+    return m.indexOf("AGRESIV")>=0?"AGRESIV":(m.indexOf("NORMAL")>=0?"NORMAL":""); });
+  put("mcDir","dir","Long și short",function(t){ return String(t.dir||"").toUpperCase(); });
+  put("mcZi","zi","Orice zi",function(t){ var d=parseISO(t.date); return isNaN(d)?"":ZILE_D[d.getDay()]; });
+  mcChip(); }
+function mcChip(){
+  var rows=mcRows(), c=$("mcN"), w=$("mcWarn");
+  if(c) c.textContent=rows.length+" de rejucat";
+  if(!w) return;
+  if(!mcNarrow()){ w.hidden=true; return; }
+  w.hidden=false;
+  if(rows.length<20){ w.className="msg no";
+    w.textContent="Doar "+rows.length+" tranzacții. Prea puține ca să însemne ceva — lărgește filtrele."; }
+  else if(rows.length<40){ w.className="msg";
+    w.textContent=rows.length+" tranzacții. Cifrele ies, dar sunt orientative. Și atenție: dacă ai ales filtrul uitându-te la aceleași date, rezultatul e mai frumos decât realitatea."; }
+  else { w.className="msg";
+    w.textContent="Atenție: dacă ai ales filtrul uitându-te la aceleași date, rezultatul e mai frumos decât realitatea. Verifică-l pe Live sau pe TOTW."; } }
+function mcRun(){
+  var pool=mcPool(), out=$("mcOut"); if(!out) return;
+  out.textContent="";
+  if(pool.length<20){
+    out.appendChild(el("p","msg no","Îți trebuie cel puțin 20 de tranzacții cu rezultat. Acum ai "+pool.length+". Lărgește filtrele — "+
+      (mcNarrow()?"pune „orice” la lichiditate, interval sau setup":"alege altă zonă sau altă lună sus")+"."));
+    return; }
+  var SIMS=(window.innerWidth>=1000)?20000:8000;
+  var risk=mcCfg.risk, N=mcCfg.n, TG=mcCfg.tg, LM=mcCfg.lm;
+  var hit=0, bust=0, dds=[], strk=[], cnt={}, paths=[], când=[];
+  var i,j;
+  for(i=0;i<SIMS;i++){
+    var eq=0, peak=0, dd=0, pth=(paths.length<40?[0]:null);
+    for(j=0;j<N;j++){
+      eq+=pool[(Math.random()*pool.length)|0]*risk;
+      if(pth) pth.push(eq);
+      if(eq>peak) peak=eq;
+      if(peak-eq>dd) dd=peak-eq;
+      if(eq<=-LM){ bust++; break; }
+      if(eq>=TG){ hit++; când.push(j+1); break; } }
+    /* seriile se numără pe toată lungimea, nu până la oprire */
+    var s=0, mx=0;
+    for(j=0;j<N;j++){ var r=pool[(Math.random()*pool.length)|0];
+      if(r<0){ s++; if(s>mx) mx=s; } else if(r>0) s=0; }
+    cnt[mx]=(cnt[mx]||0)+1;
+    dds.push(dd); strk.push(mx);
+    if(pth) paths.push(pth); }
+  var neither=SIMS-hit-bust;
+  var pHit=hit/SIMS, pBust=bust/SIMS;
+
+  /* verdictul, în cuvinte */
+  var v=el("div","mc-v"+(pBust>=0.25?" no":pBust>=0.10?" mid":" ok"));
+  v.appendChild(el("b",null,Math.round(pHit*100)+"% ajungi la +"+TG+"% · "+Math.round(pBust*100)+"% pici la \u2212"+LM+"%"));
+  var txt = pBust>=0.25 ? "Prea riscant. Din 4 încercări, una se termină prost. Scade riscul."
+          : pBust>=0.10 ? "Se poate, dar cu grijă. Una din 10 încercări pică."
+          : "Marjă bună la riscul ăsta.";
+  if(neither/SIMS>0.25) txt+=" Multe runde nu ajung nici la țintă, nici la limită — mărește numărul de tranzacții.";
+  v.appendChild(el("span",null,txt));
+  out.appendChild(v);
+
+  /* cât durează, în tranzacții și în luni */
+  if(când.length>=20){
+    când.sort(function(a,b){ return a-b; });
+    var pm=Math.max(1,mcCfg.pm);
+    var med=când[(când.length/2)|0], rar=când[(când.length*0.9)|0], rep=când[(când.length*0.1)|0];
+    function luni(x){ var L=x/pm;
+      if(L<0.9){ var sp=Math.max(1,Math.round(L*4)); return sp+(sp===1?" săptămână":" săptămâni"); }
+      if(L<1.15) return "o lună";
+      if(L<3) return L.toFixed(1).replace(".",",")+" luni";
+      return Math.round(L)+" luni"; }
+    var tc=el("div","mc-t");
+    tc.appendChild(el("div","mc-h","Cât durează până la țintă"));
+    var tg2=el("div","eq-g");
+    function f2(e2,v2,s2){ var c=el("div","eq-c"); c.appendChild(el("span","eq-e",e2));
+      c.appendChild(el("b","eq-v",v2)); if(s2) c.appendChild(el("span","eq-s",s2)); return c; }
+    tg2.appendChild(f2("De obicei",med+" tranzacții",luni(med)+" la "+pm+" pe lună"));
+    tg2.appendChild(f2("Dacă merge bine",rep+" tranzacții",luni(rep)));
+    tg2.appendChild(f2("Dacă merge greu",rar+" tranzacții",luni(rar)));
+    tc.appendChild(tg2);
+    if(neither>SIMS*0.05) tc.appendChild(el("p","note",
+      Math.round(neither/SIMS*100)+"% din runde nu ajung nici la țintă nici la limită în "+N+" de tranzacții — alea nu intră în cifrele de sus."));
+    out.appendChild(tc);
+  }
+
+  /* graficul: 40 de desfășurări posibile */
+  out.appendChild(mcFan(paths,TG,LM));
+
+  /* seriile de pierderi */
+  var keys=Object.keys(cnt).map(Number).sort(function(a,b){ return b-a; });
+  var acc=0, cum={};
+  keys.forEach(function(x){ acc+=cnt[x]; cum[x]=acc/SIMS; });
+  var sec=el("div","mc-sec");
+  sec.appendChild(el("div","mc-h","Serii de pierderi la rând, în "+N+" de tranzacții"));
+  var lst=el("div","mc-l");
+  [3,4,5,6,7,8,9,10,12].forEach(function(x){
+    var pr=cum[x]; if(pr===undefined){ var best=null;
+      keys.forEach(function(q){ if(q>=x && (best===null||q<best)) best=q; });
+      pr=(best===null)?0:cum[best]; }
+    if(x>3 && pr<0.005) return;
+    var r=el("div","mc-r");
+    r.appendChild(el("span","mc-k",x+" la rând"));
+    var bar=el("div","mc-b"); var fil=el("i"); fil.style.width=Math.max(1,pr*100)+"%";
+    if(pr<0.05) fil.className="rare"; bar.appendChild(fil); r.appendChild(bar);
+    r.appendChild(el("b","mc-p",(pr>=0.01?Math.round(pr*100)+"%":"sub 1%")));
+    lst.appendChild(r); });
+  sec.appendChild(lst);
+  sec.appendChild(el("p","note","Cât de des apare măcar o dată o serie atât de lungă. Ce apare des e normal — nu schimbi nimic. Ce apare sub 2% e semnal că ceva s-a stricat."));
+  out.appendChild(sec);
+
+  var dsrt=dds.slice().sort(function(a,b){ return a-b; });
+  var ssrt=strk.slice().sort(function(a,b){ return a-b; });
+  var g=el("div","eq-g"); g.style.marginTop="var(--s4)";
+  function f(e2,v2,s2){ var c=el("div","eq-c"); c.appendChild(el("span","eq-e",e2));
+    c.appendChild(el("b","eq-v",v2)); if(s2) c.appendChild(el("span","eq-s",s2)); return c; }
+  g.appendChild(f("Scădere obișnuită","\u2212"+dsrt[(dsrt.length/2)|0].toFixed(1)+"%","de la cel mai bun punct"));
+  g.appendChild(f("Scădere rară","\u2212"+dsrt[(dsrt.length*0.95)|0].toFixed(1)+"%","1 din 20 de runde"));
+  g.appendChild(f("Serie obișnuită",ssrt[(ssrt.length/2)|0]+" pierderi","la rând"));
+  g.appendChild(f("Serie rară",ssrt[(ssrt.length*0.95)|0]+" pierderi","1 din 20 de runde"));
+  out.appendChild(g);
+  var fnote="Calculat pe "+pool.length+" tranzacții din "+srcName()+", fără ★★★.";
+  if(mcNarrow()){
+    var parts=[];
+    if(mcF.liq) parts.push(mcF.liq);
+    if(mcF.iv) parts.push(mcF.iv);
+    if(mcF.su) parts.push(mcF.su);
+    if(mcF.mss) parts.push("MSS "+mcF.mss.toLowerCase());
+    if(mcF.dir) parts.push(mcF.dir.toLowerCase());
+    if(mcF.zi) parts.push(mcF.zi.toLowerCase());
+    fnote+=" Doar: "+parts.join(" · ")+"."; }
+  fnote+=" Funcționează doar dacă tranzacțiile sunt independente între ele.";
+  out.appendChild(el("p","note",fnote));
+}
+function mcFan(paths,TG,LM){
+  var W=320,H=132,P=6;
+  var lo=-LM, hi=TG;
+  paths.forEach(function(p){ p.forEach(function(v){ if(v<lo)lo=v; if(v>hi)hi=v; }); });
+  var span=(hi-lo)||1, len=0;
+  paths.forEach(function(p){ if(p.length>len) len=p.length; });
+  function X(i){ return P+(len>1?(i/(len-1))*(W-2*P):0); }
+  function Y(v){ return P+(1-(v-lo)/span)*(H-2*P); }
+  var h='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" class="mc-fan" aria-hidden="true">';
+  h+='<line x1="'+P+'" x2="'+(W-P)+'" y1="'+Y(0).toFixed(1)+'" y2="'+Y(0).toFixed(1)+'" class="mcf-0"/>';
+  h+='<line x1="'+P+'" x2="'+(W-P)+'" y1="'+Y(TG).toFixed(1)+'" y2="'+Y(TG).toFixed(1)+'" class="mcf-t"/>';
+  h+='<line x1="'+P+'" x2="'+(W-P)+'" y1="'+Y(-LM).toFixed(1)+'" y2="'+Y(-LM).toFixed(1)+'" class="mcf-l"/>';
+  paths.forEach(function(p){
+    var d="M"+X(0).toFixed(1)+" "+Y(p[0]).toFixed(1), i;
+    for(i=1;i<p.length;i++) d+="L"+X(i).toFixed(1)+" "+Y(p[i]).toFixed(1);
+    var end=p[p.length-1];
+    h+='<path d="'+d+'" class="mcf'+(end<=-LM?" bad":end>=TG?" good":"")+'"/>'; });
+  h+="</svg>";
+  var box=el("div","mc-fanbox"); box.innerHTML=h;
+  var lg=el("div","mc-lg");
+  lg.appendChild(el("span","up","verde = ai atins ținta"));
+  lg.appendChild(el("span","dn","roșu = ai atins limita"));
+  lg.appendChild(el("span",null,"gri = încă în joc"));
+  box.appendChild(lg);
+  return box; }
+
 function renderJournal(){
   paintSeg($("jSrc")); paintSeg($("fltInst")); paintSeg($("fltRes"));
   if($("jTitle")) $("jTitle").firstChild.nodeValue="Statistică · "+srcName()+" ";
@@ -3562,6 +3831,7 @@ function renderJournal(){
   var o=el("option",null,"Toate lunile"); o.value=""; sel.appendChild(o);
   ms.forEach(function(k){ var op=el("option",null,LUNI_D[+k.slice(5,7)-1]+" "+k.slice(0,4)); op.value=k; sel.appendChild(op); }); sel.value=cur;
   var F=filtered(); $("jN").textContent=F.length+" tradeuri";
+  if($("mcN") && typeof mcFill==="function") mcFill();
   // stats by instrument
   var groups={}; F.forEach(function(t){ var g=isCore(t)?t.inst:"În afara sistemului"; (groups[g]=groups[g]||[]).push(t); });
   var order=["DAX","GBPUSD","În afara sistemului"].filter(function(g){return groups[g];});
@@ -3965,6 +4235,26 @@ function wdOpen(){
   w.appendChild(add);
   tpopOpen(w); }
 if($("btnWd")) $("btnWd").onclick=function(){ wdOpen(); };
+(function(){
+  var rk=$("mcRk"), nt=$("mcNt"), tg=$("mcTg"), lm=$("mcLm"), pm=$("mcPm"), go=$("mcGo");
+  if(!rk) return;
+  function paint(){
+    mcCfg.risk=(+rk.value)/100; mcCfg.n=+nt.value; mcCfg.tg=+tg.value; mcCfg.lm=+lm.value;
+    mcCfg.pm=+pm.value; $("mcPmV").textContent=mcCfg.pm;
+    $("mcRkV").textContent=mcCfg.risk.toFixed(mcCfg.risk%1?2:1).replace(".",",")+"%";
+    $("mcNtV").textContent=mcCfg.n;
+    $("mcTgV").textContent="+"+mcCfg.tg+"%";
+    $("mcLmV").textContent="\u2212"+mcCfg.lm+"%"; }
+  [rk,nt,tg,lm,pm].forEach(function(e){ e.addEventListener("input",paint); });
+  paint();
+  [["mcLiq","liq"],["mcIv","iv"],["mcSu","su"],["mcMss","mss"],["mcDir","dir"],["mcZi","zi"]]
+    .forEach(function(pr){ var e=$(pr[0]); if(!e) return;
+      e.addEventListener("change",function(){ mcF[pr[1]]=e.value; mcChip();
+        var o=$("mcOut"); if(o) o.textContent=""; $("mcGo").textContent="Rulează"; }); });
+  go.onclick=function(){ go.disabled=true; go.textContent="Calculez…";
+    setTimeout(function(){ try{ mcRun(); }catch(e){ var o=$("mcOut"); if(o) o.innerHTML='<p class="msg no">N-a mers: '+esc(e.message||String(e))+'</p>'; }
+      go.disabled=false; go.textContent="Rulează din nou"; },30); };
+})();
 (function(){ var c=$("eqCard"); if(!c) return;
   var go=function(){ if(typeof eqOpen==="function") eqOpen(); };
   c.addEventListener("click",go);
