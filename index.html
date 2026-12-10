@@ -1979,7 +1979,12 @@ html[data-shape="bland"] .lg input,html[data-shape="bland"] .lg button{border-ra
 
     <div class="card" id="mcCard"><h2>Ce se poate întâmpla <span class="chip" id="mcN">–</span></h2>
       <p class="note" style="margin:-4px 0 12px">Îți rejoacă tranzacțiile de mii de ori, în ordini diferite, ca să vezi toate finalurile posibile — nu doar cel care s-a nimerit.</p>
-      <div class="seg" id="mcUnit" role="group" aria-label="Cum rejoacă" style="margin-bottom:14px"></div>
+      <div class="lbl-cap">Pe ce date</div>
+      <div class="seg" id="mcSrc" role="group" aria-label="Sursa datelor" style="margin:7px 0 7px"></div>
+      <div class="seg" id="mcInst" role="group" aria-label="Piață" style="margin-bottom:7px"></div>
+      <p class="note" id="mcSrcNote" style="margin:0 0 14px"></p>
+      <div class="lbl-cap">Cum rejoacă</div>
+      <div class="seg" id="mcUnit" role="group" aria-label="Cum rejoacă" style="margin:7px 0 14px"></div>
       <div class="sl">
         <div class="sl-h"><span>Risc pe trade</span><b id="mcRkV">1,0%</b></div>
         <input type="range" id="mcRk" min="25" max="200" step="25" value="100" aria-label="Risc pe trade">
@@ -2426,7 +2431,7 @@ function tabOf(t){ var d=t.dest||"LIVE"; return d==="BT"?TABS_SHEET["BT_"+t.inst
 function destLabel(t){ var d=t.dest||"LIVE"; return d==="BT"?"Backtest "+t.inst:DESTS[d].label; }
 var trades=[], sheet=[], sheetLoaded=false, editing=null, db=null, mcp=null, plan=null;
 var accounts=null;
-var BUILD="10.12.2026 15:50";   /* amprenta versiunii */
+var BUILD="10.12.2026 16:05";   /* amprenta versiunii */
 var ACC_COLORS=["#3DDC84","#A855F7","#39C8FF","#FFB33C","#FF6FB1"];
 var PV_DEF={DAX:1,GBPUSD:10};
 var cfgX={risk:1,pv:{DAX:1,GBPUSD:10},acc:null};
@@ -3403,6 +3408,11 @@ function hmPop(titlu,c){
   tpopOpen(h); }
 seg($("jSrc"),["live","bt","totw","gul"],function(v){ cf.src=v; jLimit=40; renderJournal(); renderCells(true); },
   ["Live","Backtest","TOTW","GU Locale"],function(){return cf.src;});
+/* aceleași două comutatoare, dar în cardul simulării — ca să vadă pe ce date rulează */
+if($("mcSrc")) seg($("mcSrc"),["live","bt","totw","gul"],function(v){ cf.src=v; jLimit=40; renderJournal(); renderCells(true); },
+  ["Live","Backtest","TOTW","GU Locale"],function(){return cf.src;});
+if($("mcInst")) seg($("mcInst"),["CORE","DAX","GBPUSD","ALL"],function(v){ jf.inst=v; jLimit=40; renderJournal(); renderCells(); },
+  ["DAX+GU","DAX","GU","Toate"],function(){return jf.inst;});
 seg($("cDim"),["ziiv","ziliq","zi","iv","liq","setup","mss","dir"],function(v){ cf.dim=v; renderCells(); },
     ["Zi × interval","Zi × lichiditate","Zi","Interval","Lichiditate","Setup","MSS","Direcție"],function(){return cf.dim;});
 /* ---------- ceasuri de sesiune ---------- */
@@ -3702,19 +3712,27 @@ function mcFill(){
   put("mcDir","dir","Long și short",function(t){ return String(t.dir||"").toUpperCase(); });
   put("mcZi","zi","Orice zi",function(t){ var d=parseISO(t.date); return isNaN(d)?"":ZILE_D[d.getDay()]; });
   mcChip(); }
+var MC_SRC_T={live:"Execuțiile tale reale — îți arată ce faci tu cu sistemul.",
+  bt:"Backtestul — îți arată ce poate face sistemul, nu ce faci tu.",
+  totw:"Trades of the week — colectare mecanică.",
+  gul:"Doar GU Locale."};
 function mcChip(){
-  var rows=mcRows(), c=$("mcN"), w=$("mcWarn");
-  if(c) c.textContent=(mcCfg.unit==="zi"?mcZile()+" zile":rows.length+" tranzacții")+" de rejucat";
+  var rows=mcRows(), c=$("mcN"), w=$("mcWarn"), cnt=(mcCfg.unit==="zi")?mcZile():rows.length, UN=mcUn().p;
+  if(c) c.textContent=cnt+" "+UN+" de rejucat";
+  var sn=$("mcSrcNote");
+  if(sn){ var src=(typeof cf!=="undefined")?cf.src:"live";
+    var im={CORE:"DAX+GU",DAX:"doar DAX",GBPUSD:"doar GU",ALL:"toate piețele"}[jf.inst]||"DAX+GU";
+    sn.textContent=(MC_SRC_T[src]||"")+" "+cnt+" "+UN+", "+im+"."; }
   if(!w) return;
-  if(!mcNarrow()){ w.hidden=true; return; }
+  /* avertismentul pentru eșantion mic se dă mereu, nu doar când e pus un filtru */
+  var parts=[];
+  if(cnt<20) parts.push("Doar "+cnt+" "+UN+". Prea puține ca să însemne ceva.");
+  else if(cnt<40) parts.push(cnt+" "+UN+". Cifrele ies, dar sunt orientative.");
+  if(mcNarrow()) parts.push("Dacă ai ales filtrul uitându-te la aceleași date, rezultatul e mai frumos decât realitatea.");
+  if(!parts.length){ w.hidden=true; return; }
   w.hidden=false;
-  var cnt2=(mcCfg.unit==="zi")?mcZile():rows.length, UN=mcUn().p;
-  if(cnt2<20){ w.className="msg no";
-    w.textContent="Doar "+cnt2+" "+UN+". Prea puține ca să însemne ceva — lărgește filtrele."; }
-  else if(cnt2<40){ w.className="msg";
-    w.textContent=cnt2+" "+UN+". Cifrele ies, dar sunt orientative. Și atenție: dacă ai ales filtrul uitându-te la aceleași date, rezultatul e mai frumos decât realitatea."; }
-  else { w.className="msg";
-    w.textContent="Atenție: dacă ai ales filtrul uitându-te la aceleași date, rezultatul e mai frumos decât realitatea. Verifică-l pe Live sau pe TOTW."; } }
+  w.className=(cnt<20)?"msg no":"msg";
+  w.textContent=parts.join(" "); }
 function mcRun(){
   var pool=mcPool(), out=$("mcOut"); if(!out) return;
   out.textContent="";
@@ -3860,6 +3878,7 @@ function mcFan(paths,TG,LM){
 
 function renderJournal(){
   paintSeg($("jSrc")); paintSeg($("fltInst")); paintSeg($("fltRes"));
+  if($("mcSrc")) paintSeg($("mcSrc")); if($("mcInst")) paintSeg($("mcInst"));
   if($("jTitle")) $("jTitle").firstChild.nodeValue="Statistică · "+srcName()+" ";
   var months={}; jPool().forEach(function(t){ if(t.date) months[t.date.slice(0,7)]=1; });
   var ms=Object.keys(months).sort().reverse(), sel=$("fltMonth"), cur=jf.month; sel.textContent="";
